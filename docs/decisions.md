@@ -36,8 +36,11 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Later reversed:** The earlier user-provided Prisma 8 integration is no longer the selected database access approach. This reverses that actual implementation choice, not the Next.js or PostgreSQL decisions.
 - **Follow-up:** No replacement ORM/version is approved by this removal request. Authentication and database access must be selected explicitly before rebuilding the schema.
 
-## Decision 5
+## Decision 5 — Use Better Auth credential storage and UUID-compatible keys
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Use the owner's Better Auth-generated models with Prisma 7; store credential hashes in `Account.password`, match auth foreign keys to `User.id` as UUID, and configure Better Auth UUID generation.
+- **Rejected:** A second required `User.passwordHash` column and text foreign keys referencing a native UUID key.
+- **Why:** Better Auth does not populate the extra user password column, and PostgreSQL needs compatible foreign-key types. The existing database had no application tables, so these corrections did not remove stored user data.
+- **Later reversed:** The earlier standalone user-owned password-hash design was replaced when the owner integrated Better Auth's credential model.
+- **Migration approach:** Preserve the applied empty `0_init`, review SQL from a read-only database/schema diff, then apply a new transactional migration with `prisma migrate deploy`. Do not reset or rewrite migration history.
+- **Limitations:** Migration and schema alignment do not implement inventory permissions, inactive-user session rejection, or prove end-to-end authentication.

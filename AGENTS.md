@@ -30,11 +30,13 @@ changes. Preserve the assignment text.
   `@prisma/client`, and `@prisma/adapter-pg`). The active schema is
   `prisma/schema.prisma`; configuration is currently named `prisma7.config.ts`.
   Pass `--config prisma7.config.ts` explicitly to Prisma CLI commands.
-- The User schema is defined and documented in `docs/schema.md`. No migration
-  was applied in the User-model step.
+- The User and Better Auth schemas are documented in `docs/schema.md`. Migration
+  `20261128000100_better_auth` creates user, session, account, and verification
+  tables and has been applied to the configured database. Password hashes belong
+  to `Account.password`, not User. User/foreign-key UUID types are aligned.
 - Better Auth is installed but integration is incomplete; do not treat the
-  standalone User model as a complete Better Auth schema. No test runner is
-  selected.
+  database migration as proof of working login, role enforcement, or inactive-user
+  checks. Better Auth is configured to generate UUIDs. No test runner is selected.
 - The database host, remaining authentication design, and test framework remain
   undecided. Propose and record consequential choices before
   introducing them; do not silently replace the selected stack.

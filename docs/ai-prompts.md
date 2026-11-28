@@ -116,3 +116,26 @@ changes or changing the unfinished authentication configuration.
 
 No user-requested correction so far. Better Auth credential/session compatibility
 remains pending; the standalone model is not a working authentication integration.
+
+## Migrate Better Auth schema
+
+### Prompt
+
+> migrate the db with new schema upgraded by better auth
+
+### What you got
+
+Inspected the schema and database migration state. The database contained only
+migration metadata. Corrected UUID foreign-key types and removed the duplicate
+required User.passwordHash in favor of Account.password; configured Better Auth
+UUID generation. Preserved the applied empty baseline and created/applied a new
+transactional auth migration. Regenerated Prisma Client and verified migration
+status, no database/schema differences, TypeScript, and lint. Updated docs.
+
+### What you corrected
+
+The previous standalone User.passwordHash proposal was incompatible with the
+later Better Auth model: Better Auth stores credential hashes on Account and
+does not supply the extra required User field. Removed it before database table
+creation; no existing user data was removed. The generated auth foreign keys
+also needed native UUID annotations to match the existing User key.

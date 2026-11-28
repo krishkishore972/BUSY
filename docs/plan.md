@@ -52,3 +52,16 @@ Answer each of these, in your own words.
   unresolved `../generated/prisma/client` import in `app/lib/prisma.ts`. The
   configured generator writes to the application-root `generated/prisma` folder,
   not `app/generated/prisma`. These files were not modified in this schema step.
+
+## Current step — migrate Better Auth schema
+
+- Owner requested migration after generating Better Auth models and fixing client
+  imports. Inspected database schema read-only: only migration metadata existed.
+- Preserved the already-applied empty `0_init`; created and applied the new
+  transactional `20261128000100_better_auth` migration and PostgreSQL migration lock.
+- Corrected session/account user foreign keys to native UUID, removed redundant
+  User.passwordHash, and configured Better Auth to generate UUIDs.
+- Verification passed: migration deploy, client generation, migration status,
+  live-database/schema diff (no differences), TypeScript, and ESLint.
+- No database reset, inventory data deletion, sign-up/login test, or production
+  build was performed. Active-user and inventory authorization checks remain pending.
