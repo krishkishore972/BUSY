@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@prisma/orm-postgres": "8.0.0-rc.25",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.28",
     "dotenv": "^18.0.10",
     "next": "16.4.6",
     "pg": "^8.23.1",
@@ -18,14 +19,14 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "@prisma/cli-engine": "0.10.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "prisma": "8.0.0-rc.36",
+    "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+.windsurf
+.agents
+.claude
 /.pnp
 .pnp.*
 .yarn/*
@@ -42,3 +45,5 @@ next-env.d.ts
 node_modules/
 dist/
 .env
+
+/generated/prisma

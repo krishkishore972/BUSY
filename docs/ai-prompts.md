@@ -53,3 +53,66 @@ testing, documentation, git, deployment, and submission requirements.
 
 No correction requested so far. This was a documentation-only task; application
 behavior was not changed or tested.
+
+## Design and define the User model
+
+### Prompts, in order
+
+The user submitted the first prompt twice:
+
+> I have integrated Prisma ORM and also provided Postgres SQL database URL in.env I think now we are now we can start designing database schemas,Let's start designing from user schema first.
+
+> > isActive Disable access without deleting historical records
+>
+> explain this feild, what is it used for?
+
+> good write the user model including isActive field
+
+### What you got
+
+Proposed the User fields and explained deactivation versus deletion. Then added
+the User contract with UUID v7 ID, name, unique email, password hash, role
+defaulting to STAFF, isActive defaulting to true, and timestamps using Prisma 8
+syntax. Updated schema/progress documentation and the agent guide. Database
+deployment and authentication implementation are outside this step.
+
+### What you corrected
+
+No user-requested correction so far. Authentication-library compatibility remains
+pending; a passwordHash field does not implement secure login or session handling.
+
+## Remove Prisma ORM v8
+
+### Prompt
+
+> remove prisma orm v8
+
+### What you got
+
+Removed Prisma 8 packages, its contract emission script, configuration, runtime
+client, generated contract files, and onboarding guide. Preserved the User model
+design in `docs/schema.md` and updated the agent guide, decisions, and progress.
+Kept PostgreSQL configuration secrets untouched and did not modify the database
+or install a replacement ORM.
+
+### What you corrected
+
+No user-requested correction so far.
+
+## Recreate User with Prisma 7
+
+### Prompt
+
+> now i have came up with v7 of prisma now create the same user model again
+
+### What you got
+
+Added the same User fields and Role enum in `prisma/schema.prisma`, using Prisma 7
+UUID v7 generation, native UUID/timestamptz types, and `@updatedAt`. Updated the
+schema documentation, agent instructions, and progress without applying database
+changes or changing the unfinished authentication configuration.
+
+### What you corrected
+
+No user-requested correction so far. Better Auth credential/session compatibility
+remains pending; the standalone model is not a working authentication integration.

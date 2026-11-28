@@ -6,3 +6,49 @@ Answer each of these, in your own words.
 - What order did you build in, and why that order?
 - What did you estimate versus what it actually took?
 - What did you cut when you ran short?
+
+## Current step — User contract
+
+- Start the database design with users because later movements and audit records
+  need stable actor identifiers.
+- Add the `Role` enum and `User` fields, including enabled-by-default `isActive`.
+- Regenerate Prisma contract artifacts locally; do not apply database changes.
+- Authentication library, password hashing, sessions, location assignments, and
+  other inventory models remain pending. Account requirements are not complete.
+- No reliable actual duration recorded for this step; do not invent one.
+- Verification: `pnpm contract:emit`, `pnpm exec tsc --noEmit`, and
+  `git diff --check` passed. No database connection or database behavior tests
+  were performed. Contract emission reported that optional Prisma agent skills
+  are not synced; no skill synchronization was performed.
+
+## Follow-up — remove Prisma 8
+
+- Owner requested removal of Prisma ORM v8 after discussing Better Auth adapter
+  compatibility.
+- Remove Prisma 8 dependencies, configuration, runtime client, generated artifacts,
+  onboarding guide, and contract emission script.
+- Preserve the User design in `docs/schema.md`. Keep PostgreSQL, `.env`, `pg`,
+  and `dotenv`; do not connect to, reset, or modify the database.
+- Replacement ORM/database integration and authentication remain pending.
+- Verification after removal: TypeScript (`pnpm exec tsc --noEmit`), ESLint
+  (`pnpm lint`), and `git diff --check` passed; the lockfile contains no Prisma
+  references. No database operations or production build were run.
+- pnpm also pruned a locally installed `better-auth` package that was not declared
+  in the current `package.json`. Its earlier terminal installation is not reflected
+  in this workspace manifest; reinstall deliberately when resuming authentication.
+
+## Current step — restore User model with Prisma 7
+
+- The owner installed Prisma 7.10.1, its client/PostgreSQL adapter, and Better Auth.
+- Recreate the same User fields and Role enum in `prisma/schema.prisma`, translating
+  UUID generation, native types, and updated timestamps into Prisma 7 syntax.
+- Keep the existing generator/output and `prisma7.config.ts` configuration.
+- Validate and generate locally; do not connect to or migrate the database.
+- Authentication remains incomplete: `app/lib/auth.ts` references an undefined
+  `prisma` variable, and Better Auth's credential/session schema is still pending.
+- Verification: Prisma validation and client generation passed with
+  `--config prisma7.config.ts`; `git diff --check` passed. TypeScript failed on
+  existing integration issues: undefined `prisma` in `app/lib/auth.ts` and an
+  unresolved `../generated/prisma/client` import in `app/lib/prisma.ts`. The
+  configured generator writes to the application-root `generated/prisma` folder,
+  not `app/generated/prisma`. These files were not modified in this schema step.

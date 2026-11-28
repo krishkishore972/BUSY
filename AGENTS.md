@@ -26,11 +26,17 @@ changes. Preserve the assignment text.
   ESLint 9, and the App Router under `app/`.
 - Package manager: pnpm, pinned by `package.json`. Preserve `pnpm-lock.yaml`;
   do not introduce npm or Yarn lockfiles.
-- At the time this guide was written, the project has the initial app scaffold.
-  No database driver/ORM, authentication library, or test runner is listed in
-  `package.json`. Do not describe planned capabilities as implemented.
-- The database host, database access library, authentication approach, and test
-  framework remain undecided. Propose and record consequential choices before
+- Prisma 8 was replaced by the owner's Prisma 7 setup (`prisma`,
+  `@prisma/client`, and `@prisma/adapter-pg`). The active schema is
+  `prisma/schema.prisma`; configuration is currently named `prisma7.config.ts`.
+  Pass `--config prisma7.config.ts` explicitly to Prisma CLI commands.
+- The User schema is defined and documented in `docs/schema.md`. No migration
+  was applied in the User-model step.
+- Better Auth is installed but integration is incomplete; do not treat the
+  standalone User model as a complete Better Auth schema. No test runner is
+  selected.
+- The database host, remaining authentication design, and test framework remain
+  undecided. Propose and record consequential choices before
   introducing them; do not silently replace the selected stack.
 - Verify free-tier eligibility, limits, and database connection pooling before
   deployment. Planned hosting is not evidence of a successful deployment.

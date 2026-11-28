@@ -21,17 +21,20 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Trade-offs / follow-up:** ACID support alone does not prevent every inventory race condition. We still need appropriate database constraints, transaction boundaries, and concurrency handling to enforce stock rules. Choose a free PostgreSQL hosting provider and a connection strategy compatible with Vercel before deployment.
 - **Status:** Selected by the project owner; hosting provider and database access library are not yet decided.
 
-## Decision 3
+## Decision 3 — Deactivate users instead of deleting historical actors
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Add `User.isActive`, defaulting to `true`, to represent disabled accounts without removing their identity.
+- **Rejected:** Deleting a user as the normal way to revoke their access.
+- **Why:** Movements and timeline entries need to retain who performed each action after a staff member leaves.
+- **Trade-offs / follow-up:** Login and every authenticated-request path must check active status, including existing sessions. This field is an owner-approved safeguard, not an explicit assignment requirement. Those checks are not implemented yet.
 
-## Decision 4
+## Decision 4 — Remove the Prisma 8 integration
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Remove the installed Prisma 8 release-candidate packages, runtime client, configuration, and contract artifacts at the owner's request. Preserve the User design as documentation.
+- **Rejected:** Keeping the current Prisma 8 integration in the application.
+- **Why:** The owner requested removal after discussion of the mismatch between Prisma 8's new client API and Better Auth's installed Prisma adapter.
+- **Later reversed:** The earlier user-provided Prisma 8 integration is no longer the selected database access approach. This reverses that actual implementation choice, not the Next.js or PostgreSQL decisions.
+- **Follow-up:** No replacement ORM/version is approved by this removal request. Authentication and database access must be selected explicitly before rebuilding the schema.
 
 ## Decision 5
 
