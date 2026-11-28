@@ -139,3 +139,99 @@ later Better Auth model: Better Auth stores credential hashes on Account and
 does not supply the extra required User field. Removed it before database table
 creation; no existing user data was removed. The generated auth foreign keys
 also needed native UUID annotations to match the existing User key.
+
+## Implement login and logout
+
+### Prompt
+
+> > Login and logout.
+>
+> lets start with login and logout
+
+### What you got
+
+Documented acceptance checks, then added a login form, protected home page,
+logout, loading/error states, same-origin auth client, server-only guards, and
+active-user checks. Disabled public sign-up pending provisioning. Added five
+isolated Better Auth endpoint tests using Node's built-in runner. Tests, lint,
+TypeScript, build, and anonymous production HTTP checks passed. No real accounts
+or database contents were changed; live authenticated browser checks are pending.
+
+### What you corrected
+
+The first temporary production server was launched with a one-second timeout,
+so the HTTP smoke check failed with connection refused. Relaunched with a longer
+timeout; the same smoke check passed. No application change was needed for that
+execution mistake. Node also warns about the TypeScript module type in tests;
+this does not fail the tests and was not hidden by changing global module settings.
+
+## Use shadcn/ui instead of custom buttons
+
+### Prompt
+
+> use schad cn ui componets remove the button component you have created
+
+### What you got
+
+Reused the existing shadcn Button and installed Input, Label, and Card using the
+configured CLI. Converted login controls/card and error retry to those primitives.
+Removed the custom logout-button file, retaining logout in a form using shadcn
+Button. Updated docs. TypeScript, lint, all five endpoint tests, and build passed.
+No authentication or database behavior changed; browser UI verification is pending.
+
+### What you corrected
+
+No user-requested correction so far.
+
+## Use Zod for validation
+
+### Prompt
+
+> use zod for  TypeScript-first schema validation library
+
+### What you got
+
+Used the installed Zod dependency for a shared login schema, inferred input type,
+client field errors, and server-side Better Auth validation. Preserved password
+values and normalized emails. Added schema and endpoint tests; all ten tests,
+lint, TypeScript, and production build passed. Documented conventions and limits.
+
+### What you corrected
+
+The first hook directly assigned ctx.body, and the direct-request normalization
+test failed. Initially misattributed this to Better Auth validation order. Using
+the supported returned context.body override proved normalization worked; corrected
+the explanation, docs, and test expectations. Browser interaction checks remain
+pending; no database changes were made.
+
+## Follow the shadcn Next.js forms example
+
+### Prompts, in order
+
+The owner pasted the full `FormNextDemo` example (Bug Report form) from the guide,
+including `next/form`, `useActionState`, Card/Field/Input/Spinner primitives,
+returned values/errors/success, and a footer submit button, then requested:
+
+> create form like this
+
+While implementation was ongoing, the owner provided:
+
+> https://ui.shadcn.com/docs/forms/next
+
+The public reference contains the supplied example; the prompt was the full source
+shown there, not a request to add a bug-report feature.
+
+### What you got
+
+Refactored login to the requested form pattern and a real Server Action. Added
+Better Auth nextCookies integration, typed safe form state, field errors, and
+pending spinner. Kept credentials/token values out of returned state. All 14
+tests, lint, and build passed. Browser empty-submit/pending/field-error/focus checks
+passed without creating database records.
+
+### What you corrected
+
+Initially implemented useActionState around the existing browser sign-in call.
+After reading the supplied guide, changed to a real `"use server"` action as the
+guide specifies. Successful live database login/cookie propagation still requires
+an authorized provisioned account; did not claim it was verified.

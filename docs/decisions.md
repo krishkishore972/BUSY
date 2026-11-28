@@ -44,3 +44,34 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Later reversed:** The earlier standalone user-owned password-hash design was replaced when the owner integrated Better Auth's credential model.
 - **Migration approach:** Preserve the applied empty `0_init`, review SQL from a read-only database/schema diff, then apply a new transactional migration with `prisma migrate deploy`. Do not reset or rewrite migration history.
 - **Limitations:** Migration and schema alignment do not implement inventory permissions, inactive-user session rejection, or prove end-to-end authentication.
+
+## Decision 6 — Cookie-backed login and server-side active-user checks
+
+- **Chose:** Reuse Better Auth's sign-in/sign-out endpoints, same-origin browser requests, and HTTP-only session cookies. Check current active status at session creation and protected server reads.
+- **Rejected:** Custom password/session endpoints, localStorage session tokens, and authorization based only on hidden buttons or a cached browser session.
+- **Why:** Reusing the existing library limits custom security code; a fresh user lookup prevents stale active-status data from granting access to protected pages.
+- **Scope:** Disable public sign-up during this login-only slice. Controlled provisioning remains to be agreed; no accounts were created. Future inventory endpoints must call the server authorization layer themselves.
+- **Verification:** Node built-in tests exercise the shared production auth options with Better Auth's memory adapter, without touching live data. Database/browser authentication checks remain pending.
+
+## Decision 7 — Reuse shadcn/ui primitives
+
+- **Chose:** Use the owner's installed shadcn/ui `base-nova` components and theme for authentication UI: Button, Input, Label, and Card.
+- **Rejected:** Separately hand-styled buttons and form controls alongside the shared UI system.
+- **Why:** The owner requested shadcn/ui; shared primitives keep styling, focus, and disabled behavior consistent.
+- **Later reversed:** The initial custom logout-button component was removed in favor of a logout form composed from the shared Button. Authentication behavior remains unchanged.
+
+## Decision 8 — Shared Zod input validation
+
+- **Chose:** Use the already installed Zod library for reusable runtime schemas and inferred TypeScript input types, starting with `lib/validations/auth.ts`.
+- **Rejected:** Separate hand-written client/server validation rules or treating TypeScript types as runtime input validation.
+- **Why:** The owner requested Zod. A shared schema keeps login normalization and input checks aligned while preserving server-side enforcement.
+- **Details:** Login validates email and non-empty password without modifying passwords or imposing registration-strength rules. Better Auth's before hook returns a `context.body` override so normalized inputs reach its endpoint.
+- **Tooling:** Enabled `allowImportingTsExtensions` with the existing `noEmit` setting so Node's TypeScript-stripping test runner can resolve the shared schema's explicit `.ts` import in the auth options module.
+
+## Decision 9 — Follow shadcn's Next.js Server Action form pattern
+
+- **Chose:** `next/form`, `useActionState`, shadcn Field/Spinner primitives, and a real login Server Action with Better Auth's `nextCookies` plugin.
+- **Rejected:** Keeping manual submit/pending/error state or only mimicking the example's appearance with a client action.
+- **Why:** The owner supplied the example and its official Next.js forms guide. A typed returned state gives one place for validation and submission outcomes.
+- **Trade-off:** Server API calls need explicit cookie forwarding and separately verified abuse controls. Do not assume auth-route rate limiting also covers the Server Action.
+- **Security adaptation:** Preserve email on failure, not passwords; return generic errors and no tokens. No toast is necessary immediately before successful navigation.

@@ -26,6 +26,16 @@ changes. Preserve the assignment text.
   ESLint 9, and the App Router under `app/`.
 - Package manager: pnpm, pinned by `package.json`. Preserve `pnpm-lock.yaml`;
   do not introduce npm or Yarn lockfiles.
+- UI: use the existing shadcn/ui `base-nova` setup (`components.json`) and
+  `components/ui` primitives. Prefer shared Button/Input/Label/Card over custom
+  equivalents. Logout behavior lives in `app/logout-form.tsx`.
+- Validation: use Zod schemas under `lib/validations` and infer TypeScript input
+  types from them. Reuse schemas on client and server where applicable; browser
+  validation never replaces server validation. Preserve passwords verbatim.
+- Forms: follow https://ui.shadcn.com/docs/forms/next with `next/form`,
+  `useActionState`, typed returned state, and shadcn Field/FieldError/Spinner.
+  Login uses a Server Action and Better Auth `nextCookies`; never return passwords
+  or session tokens in action state.
 - Prisma 8 was replaced by the owner's Prisma 7 setup (`prisma`,
   `@prisma/client`, and `@prisma/adapter-pg`). The active schema is
   `prisma/schema.prisma`; configuration is currently named `prisma7.config.ts`.
@@ -34,10 +44,14 @@ changes. Preserve the assignment text.
   `20261128000100_better_auth` creates user, session, account, and verification
   tables and has been applied to the configured database. Password hashes belong
   to `Account.password`, not User. User/foreign-key UUID types are aligned.
-- Better Auth is installed but integration is incomplete; do not treat the
-  database migration as proof of working login, role enforcement, or inactive-user
-  checks. Better Auth is configured to generate UUIDs. No test runner is selected.
-- The database host, remaining authentication design, and test framework remain
+- Better Auth login/logout and a protected home page are implemented; see
+  `docs/authentication.md` for verification and pending live-database checks.
+  Session creation and protected page reads check active status. Inventory role
+  enforcement is not implemented. Public registration is disabled pending
+  controlled provisioning. Better Auth generates UUIDs.
+- `pnpm test` uses Node's built-in runner and isolated Better Auth memory storage;
+  it does not create live PostgreSQL accounts or prove database integration.
+- The database host and remaining account-provisioning/authorization design remain
   undecided. Propose and record consequential choices before
   introducing them; do not silently replace the selected stack.
 - Verify free-tier eligibility, limits, and database connection pooling before
@@ -251,8 +265,8 @@ pnpm start
 ```
 
 `pnpm start` requires a successful production build. Check `package.json` for
-the current scripts before using them. There is no test script yet; choose a
-test framework explicitly and add documented commands when tests are introduced.
+the current scripts before using them. Run `pnpm test` for the Node built-in auth
+endpoint tests (Node 24 supports their TypeScript stripping).
 Do not report lint/build/type-check as a replacement for behavioral tests.
 
 Critical test coverage should include:

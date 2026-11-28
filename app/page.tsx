@@ -1,10 +1,31 @@
+import { Suspense } from "react";
+import { requireActiveUser } from "./lib/session";
+import { LogoutForm } from "./logout-form";
+
+async function SignedInHome() {
+  const user = await requireActiveUser();
+  return (
+    <section className="mx-auto max-w-3xl p-6 sm:p-10">
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Inventory &amp; Stock Control</h1>
+        <LogoutForm />
+      </header>
+      <h2 className="mb-2 text-xl font-medium">Welcome, {user.name}</h2>
+      <p>{user.email}</p>
+      <p className="mt-2 text-sm">Role: {user.role === "MANAGER" ? "Inventory manager" : "Warehouse staff"}</p>
+      <p className="mt-8 text-sm">
+        You are signed in. Inventory tools will be added in the next phases.
+      </p>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
-    <div>
-       <h1 className="text-3xl font-bold underline">
-      Hello world!
-    </h1>
-    </div>
+    <main>
+      <Suspense fallback={<p role="status" className="p-6">Checking your session…</p>}>
+        <SignedInHome />
+      </Suspense>
+    </main>
   );
 }

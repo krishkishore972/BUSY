@@ -65,3 +65,63 @@ Answer each of these, in your own words.
   live-database/schema diff (no differences), TypeScript, and ESLint.
 - No database reset, inventory data deletion, sign-up/login test, or production
   build was performed. Active-user and inventory authorization checks remain pending.
+
+## Current step — login and logout
+
+- Documented the flow and acceptance checks in `docs/authentication.md` before
+  implementation.
+- Added `/login`, protected `/`, logout, loading/error feedback, a fresh active-user
+  server lookup, and rejection of inactive users at session creation.
+- Reused Better Auth and Prisma; fixed the duplicate auth-client initialization
+  and localhost URL fallback, added server-only guards and development client reuse.
+- Disabled public registration pending controlled account provisioning.
+- Added Node built-in endpoint tests with isolated memory storage: five passed.
+- TypeScript, ESLint, and production build passed. HTTP smoke checks confirmed
+  login rendering and anonymous redirection without protected content.
+- No production/database records were created, removed, or edited. Live PostgreSQL
+  login/logout, browser interactions, and deactivation during an existing live
+  session remain unverified. Full role authorization remains outside this slice.
+- Next smallest task: agree on controlled account provisioning and test both roles
+  against PostgreSQL, then build manager/staff authorization helpers.
+- Actual duration was not reliably recorded; no estimate-versus-actual claimed.
+
+## Follow-up — shadcn/ui components
+
+- Owner requested shadcn/ui instead of the custom button component.
+- Reused the existing `base-nova` Button and theme; added Input, Label, and Card
+  through the installed shadcn CLI. Preserved the owner's component configuration.
+- Removed `app/logout-button.tsx`; logout is now a form in `app/logout-form.tsx`
+  composed from the shared shadcn Button. Login and error retry use that Button too.
+- Preserved pending/error handling, input labels/autocomplete, and auth behavior.
+- TypeScript, ESLint, all five auth endpoint tests, and production build passed.
+- Browser interaction/visual checks were not run for this UI change. Live database
+  login verification remains pending. No schema or database changes.
+
+## Follow-up — Zod validation
+
+- Reused installed Zod; added a shared login schema and inferred `LoginInput`.
+- Integrated schema parsing into login submission and Better Auth's before hook,
+  with field errors, accessible associations, and first-invalid-field focus.
+- Email is trimmed/lowercased; passwords are preserved exactly. Invalid direct
+  requests fail without a session; registration password rules are not imposed.
+- Added three schema tests and two endpoint tests. All ten tests passed, along
+  with lint, TypeScript, production build, and whitespace checks.
+- Fixed an initial hook implementation that mutated ctx.body without returning
+  Better Auth's required context override; normalization tests caught the bug.
+- No database changes. Browser-level validation/focus interactions and live
+  authenticated PostgreSQL checks remain unverified.
+
+## Follow-up — shadcn Next.js form pattern
+
+- Owner supplied the form example and https://ui.shadcn.com/docs/forms/next.
+- Refactored login to `next/form`, React `useActionState`, shadcn Field/Error/
+  Spinner, and a footer submit button. Installed Field/Spinner and their Separator
+  dependency without overwriting existing primitives.
+- Followed the guide's real Server Action pattern, calling Better Auth server API
+  with `nextCookies` integration. Kept testable state handling separate.
+- Return only email/errors/success; never retain passwords in action state.
+- All 14 tests, lint, and production build (including TypeScript) passed.
+- Browser verified empty submission, spinner/disabled state, field errors,
+  accessibility attributes, and email focus. No database records modified.
+- Successful PostgreSQL/browser login and session-cookie propagation remain pending
+  an authorized account. Verify Server Action abuse protection before release.
