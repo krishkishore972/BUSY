@@ -1,0 +1,40 @@
+# Decisions
+
+Log the decisions that actually shaped this codebase — the ones where a real alternative existed and
+you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
+one entry must be a decision you later reversed — say what changed your mind. It can be any entry
+below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
+
+## Decision 1 — Next.js for frontend and backend, hosted on Vercel
+
+- **Chose:** Use Next.js for both the client-facing interface and server-side application logic, and deploy the application on Vercel's free tier.
+- **Rejected:** A separately hosted frontend and backend for this implementation.
+- **Why:** Next.js lets us build both parts in one application and deploy them together on Vercel, aligning with the assignment's free-hosting requirement.
+- **Trade-offs / follow-up:** Verify that the deployment fits Vercel's current free-tier eligibility and resource limits. Server-side authorization, validation, and stock transaction handling remain required; using one framework does not replace these checks.
+- **Status:** Selected by the project owner; not yet implemented or deployed.
+
+## Decision 2 — PostgreSQL for persistent data
+
+- **Chose:** PostgreSQL as the application database.
+- **Rejected:** A storage approach without ACID transaction guarantees for stock operations. No specific competing database was evaluated or rejected yet.
+- **Why:** PostgreSQL provides ACID properties: atomicity, consistency, isolation, and durability. These support reliable inventory records, especially transfers that must either complete at both locations or not happen at all.
+- **Trade-offs / follow-up:** ACID support alone does not prevent every inventory race condition. We still need appropriate database constraints, transaction boundaries, and concurrency handling to enforce stock rules. Choose a free PostgreSQL hosting provider and a connection strategy compatible with Vercel before deployment.
+- **Status:** Selected by the project owner; hosting provider and database access library are not yet decided.
+
+## Decision 3
+
+- **Chose:**
+- **Rejected:**
+- **Why:**
+
+## Decision 4
+
+- **Chose:**
+- **Rejected:**
+- **Why:**
+
+## Decision 5
+
+- **Chose:**
+- **Rejected:**
+- **Why:**
