@@ -271,3 +271,63 @@ hunk and was rejected without changes; corrected the patch. All 23 tests, lint,
 TypeScript, and build passed. Bootstrap with intentionally empty credentials
 correctly exited 1 before database access. Real PostgreSQL creation/concurrency
 and authenticated manager-session checks remain unverified.
+
+## Debug first-manager bootstrap failure
+
+### Prompt
+
+The owner supplied terminal output from `pnpm bootstrap:manager`, including the
+pg SSL-mode future-behavior warning, followed by:
+
+```text
+Manager bootstrap failed. Check database connectivity and configuration. Secrets suppressed.
+[ELIFECYCLE] Command failed with exit code 1.
+```
+
+### What you got
+
+Read-only database/auth initialization checks passed. A rollback-only synthetic
+creation probe exposed missing Account.id in the Prisma adapter path. Added Prisma
+UUID v7 defaults to Account, Session, and Verification and regenerated the client.
+The live schema diff remained empty. All 24 tests, lint, and build/TypeScript
+passed. Rollback-only PostgreSQL checks passed creation, credentials, login/session,
+and Verification default generation, leaving no diagnostic records. No retry used
+the owner's real manager password; `.env` and TLS settings were not changed.
+
+### What you corrected
+
+Memory-adapter tests had missed the Prisma adapter's assumption that model IDs
+have client defaults. A first read-only inline probe also had a shell-quoting error
+and never executed database operations; corrected it before continuing. Raw failure
+details were inspected only for synthetic diagnostic records, with sensitive
+environment values redacted. Documentation distinguishes verified rollback-only
+paths from still-unverified committed bootstrap/browser/concurrency behavior.
+
+## Build the manager-only Create staff page
+
+### Prompt
+
+> > build the manager-only Create staff page and verify the workflow above.
+>
+> ok build it
+
+The referenced workflow was: create a STAFF account, preserve the manager session,
+reject duplicate email, allow staff login, deny staff account creation, and keep
+public signup blocked. The owner had reported successful inventory-manager login.
+
+### What you got
+
+Added `/staff/new`, a manager home link, shadcn/Zod form with useActionState and
+Server Action, password-free typed form state, and shared permission policy.
+Reused the existing transaction service with a fixed STAFF role. Both endpoint and
+action now use the current-user lookup and shared authorization policy.
+All 30 tests, lint, and production build passed. The full workflow passed in
+isolated memory; anonymous production-page redirect/no-form checks passed.
+No real database accounts were created or modified.
+
+### What you corrected
+
+Included isActive in the current-user helper's selected fields to support the
+shared authorization policy. Authenticated browser/live PostgreSQL form execution
+is still pending; did not describe the isolated workflow test as a live browser
+test. User work and staged changes were preserved.

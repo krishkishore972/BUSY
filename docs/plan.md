@@ -144,3 +144,36 @@ Answer each of these, in your own words.
   preservation of a real manager session remain unverified.
 - Next: owner sets private bootstrap variables and runs the manual command, then
   verifies manager login and staff creation against PostgreSQL.
+
+## Bootstrap debugging — missing auth-model IDs
+
+- Owner reported bootstrap failure with an SSL warning and sanitized generic error.
+- Read-only checks confirmed database access, no schema drift, unused manager email,
+  successful Better Auth initialization, lookup, and hashing.
+- Rollback-only synthetic reproduction revealed `PrismaClientValidationError`:
+  Account.id was missing. Added UUID v7 Prisma defaults for Account/Session/
+  Verification and regenerated the client; database schema diff remained empty.
+- Live rollback-only verification passed manager/staff creation, credentials,
+  no provisioning sessions, sign-in/session creation, and Verification ID default.
+  Confirmed zero remaining diagnostic records; did not retry real credentials.
+- All 24 automated tests, lint, build/TypeScript, and schema-diff checks passed.
+- Next: owner reruns bootstrap and signs in. HTTP/browser and concurrency
+  provisioning checks remain pending.
+
+## Current step — manager-only Create staff page
+
+- Owner reported successful manager login and approved the page/workflow slice.
+- Documented acceptance checks before coding. Added `/staff/new` page, shadcn
+  form, typed password-free state, and Server Action using the existing provisioner.
+- Added manager home navigation and shared staff-creation permission policy.
+  Both the action and endpoint reload current actor status/role; stale form access
+  alone does not authorize creation.
+- Added five form-state tests and one isolated Better Auth workflow test.
+- All 30 tests, lint, and production build/TypeScript passed. Production HTTP
+  smoke check confirmed anonymous page redirect and no exposed staff form.
+- Verified creation, duplicate rejection, staff login/denial, manager-session
+  preservation, and disabled public signup in isolated memory—not live PostgreSQL.
+- No real accounts created, existing records changed, or schema migration.
+- Authenticated browser form/live action verification remains pending. Next:
+  owner uses Create staff from the manager home page, then verifies staff login
+  and duplicate feedback before starting location/assignment models.

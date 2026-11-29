@@ -3,9 +3,10 @@ import {
   type CreateStaffInput,
 } from "../validations/accounts.ts";
 import { AccountExistsError } from "./provision-account.ts";
+import { staffCreationAccessError, type AccountActor } from "./permissions.ts";
 
 // An actor is the person making the request.
-type Actor = { role: string; isActive: boolean } | null;
+type Actor = AccountActor;
 
 type Staff = {
   id: string;
@@ -38,11 +39,8 @@ export function createStaffHandler(dependencies: {
 
     try {
       const actor = await dependencies.getActor(request.headers);
-      if (!actor?.isActive)
-        return respond({ error: "Authentication required." }, 401);
-      
-      if (actor.role !== "MANAGER")
-        return respond({ error: "Manager access required." }, 403);
+      const denied = staffCreationAccessError(actor);
+      if (denied) return respond({ error: denied.message }, denied.status);
 
       let body: unknown;
 

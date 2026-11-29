@@ -84,3 +84,19 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Implementation:** Reload caller role/status, enforce same-origin JSON, validate strict Zod inputs, and use an internal Better Auth instance with fixed server-owned role and no auto-login. Create user/credentials transactionally; serialize duplicate emails and initial-manager bootstrap with advisory locks.
 - **Safety:** Refuse existing emails/managers rather than overwriting/promoting. Do not expose credential values, auth tokens, or new-account cookies. The script is manual and was not run with real credentials.
 - **Trade-offs:** Added `tsx` as a dev tool for the bootstrap's generated TypeScript client imports. Initial-password delivery, password rotation/reset, audit events, abuse limits, and a management UI remain separate work. PostgreSQL creation/concurrency still need integration testing.
+
+## Decision 11 — Prisma defaults for all auth-model IDs
+
+- **Chose:** Add Prisma-generated UUID v7 defaults to Session, Account, and Verification IDs, matching the existing User generation strategy without changing their text column types.
+- **Rejected:** Assuming Better Auth always supplies IDs when configured with `generateId: "uuid"`, or changing TLS settings in response to an unrelated ID-validation failure.
+- **Why:** The installed Prisma adapter omitted Account.id in the live bootstrap path. Prisma rejected the credential insert; memory-adapter tests did not expose this assumption.
+- **Evidence:** Rollback-only PostgreSQL reproduction failed before the fix and passed account creation/login/session/verification ID checks after regeneration. All synthetic data was rolled back. A live schema diff confirmed no database migration was needed.
+- **Limitations:** Raw SQL inserts still need explicit IDs; these defaults are Prisma-managed, not database defaults. Real committed bootstrap, browser session forwarding, and concurrency checks remain separate.
+
+## Decision 12 — Manager staff form reuses the provisioning service
+
+- **Chose:** Add `/staff/new` with the established shadcn/Zod/useActionState/Server Action pattern, calling `provisionAccount` directly with fixed STAFF role.
+- **Rejected:** Self-fetching our JSON API from a Server Action, relying only on a hidden link/page guard, or returning a newly created account's credentials to the client.
+- **Why:** Direct service reuse avoids unnecessary internal HTTP/cookie handling. Shared permission policy and current-user reads keep endpoint and action checks aligned.
+- **Behavior:** Redirect unauthorized page visits; return safe action errors on expired/non-manager sessions. Keep name/email on failure, clear form on success, never retain password in returned state. Creation does not auto-sign in the new staff.
+- **Verification:** Isolated workflow tests cover manager-session preservation, staff login, duplicate denial, staff denial, and blocked signup. Actual authenticated browser/live PostgreSQL form execution remains unverified.

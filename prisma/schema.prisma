@@ -34,7 +34,7 @@ model User {
 }
 
 model Session {
-  id        String   @id
+  id        String   @id @default(uuid(7))
   expiresAt DateTime
   token     String
   createdAt DateTime @default(now())
@@ -50,7 +50,7 @@ model Session {
 }
 
 model Account {
-  id                    String    @id
+  id                    String    @id @default(uuid(7))
   accountId             String
   providerId            String
   userId                String    @db.Uuid
@@ -70,7 +70,7 @@ model Account {
 }
 
 model Verification {
-  id         String   @id
+  id         String   @id @default(uuid(7))
   identifier String
   value      String
   expiresAt  DateTime

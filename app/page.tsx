@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { requireActiveUser } from "./lib/session";
 import { LogoutForm } from "./logout-form";
 
@@ -13,6 +15,13 @@ async function SignedInHome() {
       <h2 className="mb-2 text-xl font-medium">Welcome, {user.name}</h2>
       <p>{user.email}</p>
       <p className="mt-2 text-sm">Role: {user.role === "MANAGER" ? "Inventory manager" : "Warehouse staff"}</p>
+      {user.role === "MANAGER" && (
+        <div className="mt-6">
+          <Button nativeButton={false} render={<Link href="/staff/new" />}>
+            Create staff
+          </Button>
+        </div>
+      )}
       <p className="mt-8 text-sm">
         You are signed in. Inventory tools will be added in the next phases.
       </p>

@@ -98,7 +98,7 @@ whereas User timestamps explicitly use `timestamptz(3)`.
 
 | Column | PostgreSQL type | Constraint/default |
 | --- | --- | --- |
-| `id` | `text` | Primary key |
+| `id` | `text` | Primary key; Prisma client UUID v7 default |
 | `expiresAt` | `timestamp(3)` | Required |
 | `token` | `text` | Unique |
 | `createdAt` | `timestamp(3)` | Current time default |
@@ -111,7 +111,7 @@ whereas User timestamps explicitly use `timestamptz(3)`.
 
 | Column | PostgreSQL type | Constraint/default |
 | --- | --- | --- |
-| `id` | `text` | Primary key |
+| `id` | `text` | Primary key; Prisma client UUID v7 default |
 | `accountId` | `text` | Provider account identifier |
 | `providerId` | `text` | Authentication provider |
 | `userId` | `uuid` | Indexed foreign key to user; cascade delete/update |
@@ -126,7 +126,7 @@ whereas User timestamps explicitly use `timestamptz(3)`.
 
 | Column | PostgreSQL type | Constraint/default |
 | --- | --- | --- |
-| `id` | `text` | Primary key |
+| `id` | `text` | Primary key; Prisma client UUID v7 default |
 | `identifier` | `text` | Indexed |
 | `value` | `text` | Verification data; treat as sensitive |
 | `expiresAt` | `timestamp(3)` | Required |
@@ -161,3 +161,18 @@ lock on canonical email; PostgreSQL still enforces exact unique email. Bootstrap
 uses an additional global transaction lock for first-manager creation. Better Auth
 hashes the password and writes Account.password. These application/transaction
 rules are not new database constraints; live concurrency behavior remains untested.
+
+### Auth ID-default correction
+
+The first real bootstrap attempt exposed a Prisma adapter assumption not covered
+by memory tests: in the configured UUID mode, the adapter omitted Account.id and
+Prisma rejected the credential insert because its schema had no default.
+Session and Verification had the same risk. All three now use
+`String @id @default(uuid(7))`; User retains its native UUID annotation.
+
+These are Prisma client defaults, not PostgreSQL defaults. Regenerated the client;
+the live database/schema diff has no differences, so no migration was needed.
+A rollback-only PostgreSQL diagnostic verified manager/staff user+credential
+creation, password sign-in/session creation, and Verification ID generation.
+Synthetic records were deliberately rolled back and absence checked afterward.
+Concurrent creation and a committed real-manager/bootstrap flow remain untested.

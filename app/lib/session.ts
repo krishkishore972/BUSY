@@ -4,14 +4,16 @@ import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { prisma } from "./prisma";
 
-export async function getActiveUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
+export async function getActiveUser(requestHeaders?: Headers) {
+  const session = await auth.api.getSession({
+    headers: requestHeaders ?? await headers(),
+  });
   if (!session) return null;
 
   // Read current status rather than trusting a possibly stale session payload.
   return prisma.user.findFirst({
     where: { id: session.user.id, isActive: true },
-    select: { id: true, name: true, email: true, role: true },
+    select: { id: true, name: true, email: true, role: true, isActive: true },
   });
 }
 

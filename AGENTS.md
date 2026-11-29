@@ -44,12 +44,19 @@ changes. Preserve the assignment text.
   `20261128000100_better_auth` creates user, session, account, and verification
   tables and has been applied to the configured database. Password hashes belong
   to `Account.password`, not User. User/foreign-key UUID types are aligned.
+- Every auth model needs a Prisma `@default(uuid(7))` ID default: the installed
+  Better Auth Prisma adapter may omit IDs in UUID mode. These are client-side
+  generators, not SQL defaults. Preserve them and regenerate after schema changes.
 - Better Auth login/logout and a protected home page are implemented; see
   `docs/authentication.md` for verification and pending live-database checks.
   Session creation and protected page reads check active status. Inventory role
   enforcement for inventory is not implemented. Public registration stays disabled.
-  Active managers can create STAFF through `POST /api/staff`. Bootstrap the first
-  manager manually with `pnpm bootstrap:manager`; see `docs/account-provisioning.md`.
+  Active managers can create STAFF through `POST /api/staff`.
+  Staff creation also has a manager-only `/staff/new` page linked from home;
+  Server Actions and the JSON endpoint must share permission policy and recheck
+  current role/status. Never retain the initial staff password in returned state.
+  Bootstrap the first manager manually with `pnpm bootstrap:manager`; see
+  `docs/account-provisioning.md`.
   Never run it with real credentials without owner authorization. Better Auth
   generates UUIDs.
 - `pnpm test` uses Node's built-in runner and isolated Better Auth memory storage;

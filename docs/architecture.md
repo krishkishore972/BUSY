@@ -62,3 +62,26 @@ a global first-manager lock, and guards against any existing manager/account.
 It reads private environment variables and is never executed by deployment/build.
 No schema change is needed. Verification/limits and usage are documented in
 `docs/account-provisioning.md`; live database creation has not been tested.
+
+## Manager staff-creation UI
+
+```text
+Manager home -> /staff/new
+  -> server session/current-role check (inside Suspense)
+  -> shadcn CreateStaffForm + useActionState
+  -> createStaffAction (Server Action)
+  -> submitCreateStaff: current actor lookup + shared permission policy + Zod
+  -> provisionAccount(prisma, input, "STAFF")
+  -> safe name/email confirmation (no credentials or cookies)
+```
+
+The page and action both check permissions. The JSON endpoint reuses the same
+permission policy and active-user lookup, while preserving its Origin/JSON
+requirements. The action calls the existing service directly rather than fetching
+its own HTTP endpoint. `getActiveUser` accepts optional request headers for route
+reuse and always reloads current active status and role.
+
+Initial name/email are retained on errors; passwords are never placed in returned
+state and are cleared by the action-form reset. No database/schema change.
+Authenticated UI/live action integration is still pending; isolated auth workflow
+and anonymous production-page redirect checks passed.
