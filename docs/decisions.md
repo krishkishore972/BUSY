@@ -75,3 +75,12 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Why:** The owner supplied the example and its official Next.js forms guide. A typed returned state gives one place for validation and submission outcomes.
 - **Trade-off:** Server API calls need explicit cookie forwarding and separately verified abuse controls. Do not assume auth-route rate limiting also covers the Server Action.
 - **Security adaptation:** Preserve email on failure, not passwords; return generic errors and no tokens. No toast is necessary immediately before successful navigation.
+
+## Decision 10 — Manager-controlled staff creation and manual first-manager bootstrap
+
+- **Chose:** Keep public signup disabled, expose manager-only `POST /api/staff`, and provide a manually run environment-configured bootstrap for the first manager.
+- **Rejected:** Public staff registration, allowing client-selected roles, or an unauthenticated first-manager HTTP endpoint.
+- **Why:** The owner approved manager-only provisioning after discussing how the first manager is created.
+- **Implementation:** Reload caller role/status, enforce same-origin JSON, validate strict Zod inputs, and use an internal Better Auth instance with fixed server-owned role and no auto-login. Create user/credentials transactionally; serialize duplicate emails and initial-manager bootstrap with advisory locks.
+- **Safety:** Refuse existing emails/managers rather than overwriting/promoting. Do not expose credential values, auth tokens, or new-account cookies. The script is manual and was not run with real credentials.
+- **Trade-offs:** Added `tsx` as a dev tool for the bootstrap's generated TypeScript client imports. Initial-password delivery, password rotation/reset, audit events, abuse limits, and a management UI remain separate work. PostgreSQL creation/concurrency still need integration testing.

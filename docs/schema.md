@@ -147,3 +147,17 @@ No deliberate denormalization in this model. Primary-key and unique-email indexe
 cover identifier/email lookup; do not add a duplicate email index. At 100x data,
 unpaginated staff listings and future unindexed actor/assignment joins would be
 the first likely query issues. Measure before adding role/status indexes.
+
+## Provisioning invariants
+
+No schema migration was required for manager-controlled account creation.
+`POST /api/staff` creates a User with STAFF/active defaults and its credential
+Account together inside a transaction. The first-manager script explicitly uses
+the trusted MANAGER default and rejects any existing manager or matching email.
+No existing users are promoted or overwritten.
+
+Email conflicts are checked case-insensitively and serialized with an advisory
+lock on canonical email; PostgreSQL still enforces exact unique email. Bootstrap
+uses an additional global transaction lock for first-manager creation. Better Auth
+hashes the password and writes Account.password. These application/transaction
+rules are not new database constraints; live concurrency behavior remains untested.

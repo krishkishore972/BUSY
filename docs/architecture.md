@@ -44,3 +44,21 @@ No custom password hashing, localStorage tokens, public registration UI, account
 provisioning, or inventory dashboard was added. Public sign-up is disabled.
 `docs/authentication.md` lists acceptance checks and verification limitations.
 Deployment remains planned, not verified by the successful local production build.
+
+## Account provisioning
+
+`POST /api/staff` checks same-origin JSON, authenticates with the public Better Auth
+instance, then reloads role/status from Prisma. Only active managers reach account
+creation. Shared Zod validation accepts name/email/password and rejects unknown
+fields. The endpoint always chooses STAFF; it returns an explicit safe user subset.
+
+An internal, unmounted Better Auth instance creates credentials inside a Prisma
+transaction with signup permitted but auto-login disabled. It never forwards
+Set-Cookie, so the manager is not switched into the staff account. Advisory locks
+serialize same-email creation. The public auth instance still disables signup.
+
+The manual bootstrap uses the same transaction service with a fixed MANAGER role,
+a global first-manager lock, and guards against any existing manager/account.
+It reads private environment variables and is never executed by deployment/build.
+No schema change is needed. Verification/limits and usage are documented in
+`docs/account-provisioning.md`; live database creation has not been tested.

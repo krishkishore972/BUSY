@@ -45,7 +45,8 @@ export async function submitLogin(
       return {
         values,
         errors: null,
-        error: "Unable to sign in. Check your email and password and try again.",
+        error:
+          "Unable to sign in. Check your email and password and try again.",
         success: false,
       };
     }

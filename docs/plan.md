@@ -125,3 +125,22 @@ Answer each of these, in your own words.
   accessibility attributes, and email focus. No database records modified.
 - Successful PostgreSQL/browser login and session-cookie propagation remain pending
   an authorized account. Verify Server Action abuse protection before release.
+
+## Current step — manager-only account creation
+
+- Owner approved manager-only staff provisioning and a one-time first-manager
+  script after discussing the first-account bootstrap problem.
+- Documented endpoint inputs/outputs, permissions, edge cases, and acceptance
+  checks in `docs/account-provisioning.md` before implementation.
+- Added strict Zod account/bootstrap validation, current-role/session checks,
+  same-origin JSON enforcement, transactional Better Auth creation, and duplicate/
+  bootstrap guards. Public signup remains disabled; no staff-creation UI.
+- Added `pnpm bootstrap:manager` and sanitized environment placeholders; added tsx
+  for script execution. Did not edit `.env` or create real accounts.
+- Verification: 23 tests passed; TypeScript, lint, and production build passed.
+  Bootstrap with deliberately empty credential environment values correctly
+  refused before database access. No schema migration needed.
+- Live PostgreSQL creation, transaction rollback, concurrent provisioning, and
+  preservation of a real manager session remain unverified.
+- Next: owner sets private bootstrap variables and runs the manual command, then
+  verifies manager login and staff creation against PostgreSQL.

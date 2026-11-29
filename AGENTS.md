@@ -47,11 +47,14 @@ changes. Preserve the assignment text.
 - Better Auth login/logout and a protected home page are implemented; see
   `docs/authentication.md` for verification and pending live-database checks.
   Session creation and protected page reads check active status. Inventory role
-  enforcement is not implemented. Public registration is disabled pending
-  controlled provisioning. Better Auth generates UUIDs.
+  enforcement for inventory is not implemented. Public registration stays disabled.
+  Active managers can create STAFF through `POST /api/staff`. Bootstrap the first
+  manager manually with `pnpm bootstrap:manager`; see `docs/account-provisioning.md`.
+  Never run it with real credentials without owner authorization. Better Auth
+  generates UUIDs.
 - `pnpm test` uses Node's built-in runner and isolated Better Auth memory storage;
   it does not create live PostgreSQL accounts or prove database integration.
-- The database host and remaining account-provisioning/authorization design remain
+- The database host and remaining inventory-authorization design remain
   undecided. Propose and record consequential choices before
   introducing them; do not silently replace the selected stack.
 - Verify free-tier eligibility, limits, and database connection pooling before

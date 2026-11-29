@@ -9,10 +9,10 @@ the user's name/email/role. Logout revokes the session and navigates to `/login`
 Anonymous or inactive users cannot see the protected home page. Existing signed-in
 active users visiting `/login` are redirected home.
 
-This slice does not provide account provisioning, public registration, password
-reset, email verification delivery, or inventory role permissions. Disable public
-sign-up for now; do not create users with direct database password writes.
-Account provisioning must be designed separately. This task creates no demo accounts.
+Account provisioning now uses a manual first-manager bootstrap and manager-only
+`POST /api/staff`; see `docs/account-provisioning.md`. Public signup stays disabled.
+No public registration, password reset, email verification delivery, or full
+inventory role permissions are implemented. No real demo accounts were created.
 
 ## Acceptance checks
 

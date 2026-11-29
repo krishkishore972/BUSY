@@ -235,3 +235,39 @@ Initially implemented useActionState around the existing browser sign-in call.
 After reading the supplied guide, changed to a real `"use server"` action as the
 guide specifies. Successful live database login/cookie propagation still requires
 an authorized provisioned account; did not claim it was verified.
+
+## Manager-controlled signup
+
+### Prompts, in order
+
+> create a signup endpoint
+
+After being offered manager-controlled versus public signup:
+
+> > Manager-only account creation (recommended): a signed-in manager creates staff accounts.
+>
+> how do a manager create account for himself?
+
+After discussion of a manual first-manager bootstrap:
+
+> > Manager-only account creation (recommended)
+>
+> ok go with this
+
+### What you got
+
+Implemented `POST /api/staff` for active managers, strict Zod validation, safe
+responses, same-origin JSON checks, transactional Better Auth creation with no
+auto-login, and a manual first-manager bootstrap with refusal/locking guards.
+Added tests, documentation, sanitized environment examples, and a tsx script
+command. Public signup remains disabled. No real accounts or schema changes.
+
+### What you corrected
+
+The shell initially lacked Node/pnpm in PATH. Located the already installed
+Node v24.21.0 toolchain and explicitly included its bin directory for verification;
+did not install or replace a runtime. An initial file-rename patch had an empty
+hunk and was rejected without changes; corrected the patch. All 23 tests, lint,
+TypeScript, and build passed. Bootstrap with intentionally empty credentials
+correctly exited 1 before database access. Real PostgreSQL creation/concurrency
+and authenticated manager-session checks remain unverified.
