@@ -1,5 +1,20 @@
 # Architecture
 
+## Immutable item-history database foundation
+
+`ItemEvent` links Item and actor User, with kind/timestamp and old/new JSONB values
+or note text. `20261130000200_immutable_item_events` enforces event payload shapes
+and blocks UPDATE/DELETE/TRUNCATE with database triggers. Restrictive FKs prevent
+history disappearing through item/user deletion or ID cascades. Application manager
+roles have no exception; database owners/migration access can still alter schema.
+
+No auto-audit trigger was added to Item. The next item service must construct
+trusted creation/field/archive/restore events inside the same transaction as the
+Item mutation. Notes will insert events rather than editable standalone notes.
+Ordered reads use `(itemId, createdAt, id)`. UI/API/actor enforcement is pending.
+The explicit history DB test verifies SQL-only protections, not just Prisma model
+shape; see `docs/item-history.md`.
+
 ## Manager category management
 
 ```text
@@ -30,8 +45,9 @@ syntax/diff does not fully express them.
 
 Item stores description, non-blank unit label, Decimal(18,3) non-negative reorder
 threshold, and nullable archivedAt—not an editable stock balance. No conversion
-system was added. Category create/list/edit is implemented; item mutations and
-immutable item audit events are not. Add audit support before exposing item editing.
+system was added. Category create/list/edit and the ItemEvent table are implemented;
+item mutation workflows and automatic audit-writing are not. Integrate item changes
+and audit events atomically before exposing item editing.
 `pnpm test:db:catalog` explicitly verifies constraints using synthetic records
 inside a transaction that is deliberately rolled back.
 

@@ -1,11 +1,29 @@
 # Plan
 
+## Current step — immutable ItemEvent foundation
+
+- Owner approved ItemEvent table for creation, field changes, archive/restore,
+  notes, actor/time/old-new values, and immutable history.
+- Documented event shape and acceptance checks before coding in
+  `docs/item-history.md`. Added Prisma enum/model/relations and an additive SQL
+  migration with shape CHECK, restrictive FKs, indexes, and mutation-rejection
+  triggers (UPDATE, DELETE, TRUNCATE).
+- Applied migration and regenerated client. History-specific rollback-only DB
+  suite passed; 59 default tests and prior catalog/location database suites passed.
+  Lint, production build/TypeScript, migration status, and schema diff passed.
+- Synthetic events/items/categories/users rolled back and absence checked; no
+  existing records changed. No Item UI/API or automatic audit-writing implied.
+- Table-foundation exit criteria met; next implement Item creation and its CREATED
+  event in one transaction, followed by edit/archive/restore and note workflows.
+
 ## Build fix — generate Prisma Client before Next.js
 
 - Owner reported a build failing to resolve the git-ignored generated client.
 - Updated `package.json` build script to run `prisma generate --config
   prisma7.config.ts` before `next build`, preserving the existing generator output.
 - No import-path change, database migration, or data operation required.
+- Verification: the updated `pnpm build` script passed Prisma generation and Next.js
+  compilation/TypeScript before this next schema task.
 
 Answer each of these, in your own words.
 

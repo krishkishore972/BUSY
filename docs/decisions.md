@@ -141,3 +141,12 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Why:** The owner approved category management. SQL uniqueness handles races; updates change only name so existing item references and original creator remain intact.
 - **Implementation:** Shared `lib/pagination.ts` extracted from existing location helper, keeping aliases for compatibility. Shadcn form controls/useActionState match established conventions. Duplicate errors are field-specific; missing rows/other failures are safe messages.
 - **Limits:** No category deletion/audit, item mutation, optimistic edit-conflict detection, or extra features. Authenticated browser create/edit/refresh remains unverified; isolated tests and rollback-only PostgreSQL checks passed.
+
+## Decision 18 — Database-enforced append-only item events
+
+- **Chose:** ItemEventKind enum and ItemEvent table with typed JSONB snapshots, actor/time, restrictive references, conditional payload CHECK, and PostgreSQL triggers rejecting UPDATE/DELETE/TRUNCATE.
+- **Rejected:** UI-only immutability, editable/deletable standalone notes, cascade removal of audit rows, or treating Prisma schema diff as proof of trigger protection.
+- **Why:** The assignment requires permanent item history even for manager actions. Database enforcement protects ordinary Prisma/raw SQL writes; no application-role bypass exists.
+- **Payload:** Created snapshots are objects; field changes have allowed fields and distinct JSON values; lifecycle uses archivedAt JSON-null/string pairs; notes are non-blank. SQL NULL and JSON null have distinct meanings.
+- **Limits:** An owner/superuser can alter schema protections. Shape checks do not prove the actual previous Item value or timestamp format. Future server services must derive actor/snapshots and write Item/events atomically; no auto-audit UI/API is implemented here.
+- **Evidence:** Migration applied, client regenerated, live rollback-only tests passed inserts/malformed values/FKs/Prisma and raw rewrite rejection/TRUNCATE and trigger presence. Existing 59 tests, prior DB suites, lint, build, and migration checks passed; no test data retained.

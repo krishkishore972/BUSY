@@ -17,6 +17,14 @@ enum Role {
   STAFF
 }
 
+enum ItemEventKind {
+  CREATED
+  FIELD_CHANGED
+  ARCHIVED
+  RESTORED
+  NOTE
+}
+
 model User {
   id                  String               @id @default(uuid(7)) @db.Uuid
   name                String
@@ -34,6 +42,7 @@ model User {
   assignmentsMade     LocationAssignment[] @relation("AssignmentManager")
   createdCategories   Category[]           @relation("CategoryCreator")
   createdItems        Item[]               @relation("ItemCreator")
+  itemEvents          ItemEvent[]          @relation("ItemEventActor")
 
   @@map("user")
 }
@@ -146,11 +155,32 @@ model Item {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 
-  category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy User     @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  category  Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy User        @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  events    ItemEvent[]
 
   @@index([categoryId])
   @@index([createdById])
   @@index([archivedAt])
   @@map("item")
+}
+
+model ItemEvent {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  itemId    String        @db.Uuid
+  kind      ItemEventKind
+  actorId   String        @db.Uuid
+  fieldName String?
+  oldValue  Json?         @db.JsonB
+  newValue  Json?         @db.JsonB
+  noteText  String?
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  // SQL migration enforces payload shapes and rejects UPDATE/DELETE/TRUNCATE.
+  item  Item @relation(fields: [itemId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor User @relation("ItemEventActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([itemId, createdAt, id])
+  @@index([actorId])
+  @@map("item_event")
 }

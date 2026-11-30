@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "bootstrap:manager": "tsx scripts/bootstrap-manager.mts",
     "test:db:locations": "tsx --test tests/location-database.test.mts",
-    "test:db:catalog": "tsx --test tests/catalog-database.test.mts"
+    "test:db:catalog": "tsx --test tests/catalog-database.test.mts",
+    "test:db:item-history": "tsx --test tests/item-history-database.test.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

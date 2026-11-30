@@ -542,3 +542,31 @@ The first build failed TypeScript because a union of schema parse results left
 categoryId typed unknown. Added an explicit string narrowing, then build/TypeScript
 passed. Default tests/database tests had already passed runtime behavior; did not
 treat those as a replacement for type-checking or browser verification.
+
+## Build immutable ItemEvent history
+
+### Prompt
+
+> > Create the ItemEvent table
+> > Record item creation, field changes, archive/restore, and notes.
+> > Store actor, timestamp, and old/new values.
+> > Block updates and deletion—even by managers.
+>
+> build
+
+### What you got
+
+Documented the payload contract, then added/migrated ItemEvent and enum with
+restrictive Item/User FKs, old/new JSONB, conditional shape checks, indexes,
+and database triggers rejecting UPDATE/DELETE/TRUNCATE. Regenerated Prisma Client.
+The new rollback-only history DB test, both prior DB suites, 59 default tests,
+lint, production build/TypeScript, migration status, and schema diff passed.
+Synthetic data rolled back and absence checked. No automatic item mutation audit,
+note submission, or timeline UI was claimed.
+
+### What you corrected
+
+Used `IS TRUE` around the payload shape CHECK to prevent SQL NULL/unknown from
+accidentally satisfying incomplete payloads, and distinguished Prisma.DbNull from
+Prisma.JsonNull for lifecycle values. Explicit tests inspect enabled triggers and
+attempt raw writes because ordinary Prisma diffs do not cover those SQL semantics.

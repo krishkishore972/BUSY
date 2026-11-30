@@ -11,7 +11,7 @@ Answer each of these, in your own words.
 ## Full database design — existing tables and proposed inventory schema
 
 **Status:** mixed implemented schema and design proposal. User, Session, Account,
-Verification, Location, LocationAssignment, Category, and Item exist in `prisma/schema.prisma`.
+Verification, Location, LocationAssignment, Category, Item, and ItemEvent exist in `prisma/schema.prisma`.
 The remaining inventory entities are proposals. The owner has
 reported successful manager login and staff creation; that is user-reported
 workflow evidence. Historical verification notes below describe earlier steps.
@@ -31,12 +31,12 @@ location/assignment migration is recorded below.
 | Category / `category` | Implemented | Manager-maintained item grouping |
 | Item / `item` | Implemented | Product catalogue, reorder threshold, archive status |
 | StockMovement | Proposed | Immutable receipt, issue, transfer, or adjustment |
-| ItemEvent | Proposed | Immutable creation, field-change, archive, and note timeline |
+| ItemEvent / `item_event` | Implemented | Immutable creation, field-change, archive, and note timeline |
 | LowStockEpisode | Proposed | Low-stock lifecycle and dismissal state |
 | ImportBatch | Optional | Persisted CSV import summary, only if resumable/history UX is approved |
 | ImportRowResult | Optional | Persisted per-row outcomes; not necessary for synchronous reports |
 
-There are **11 core tables: eight implemented plus three proposed**. Optional import
+There are **11 core tables: nine implemented plus two proposed**. Optional import
 tables are not required to satisfy per-row CSV feedback. Roles and movement kinds
 can be PostgreSQL enums, not separate tables. MVP unit of measure can be an Item
 field; a conversion/unit catalogue is optional later work.
@@ -282,9 +282,9 @@ Derived queries apply `-quantity` at the source and `+quantity` at the destinati
 No separate ledger-entry table is needed in this MVP design. If a later double-entry
 model is chosen, enforce its paired-entry invariants before switching representations.
 
-### ItemEvent — immutable item timeline and notes
+### ItemEvent — implemented immutable item timeline and notes
 
-| Column | Candidate PostgreSQL type | Purpose / rule |
+| Column | PostgreSQL type | Purpose / rule |
 | --- | --- | --- |
 | `id` | `uuid` PK | Stable timeline entry |
 | `itemId` | `uuid` FK Item | Relevant product |
@@ -306,6 +306,31 @@ JSONB supports different value types without creating a separate table for each
 editable field. Only the service may construct audit values; never trust a client
 to tell us the previous value. Snapshotting a category's ID and display name is
 deliberate historical denormalization, if approved; document the payload shape.
+
+#### Implemented item-history contract
+
+Migration `20261130000200_immutable_item_events` is applied; Prisma Client
+regenerated. Native UUID item/actor references use DELETE RESTRICT and UPDATE
+RESTRICT. Indexes cover `(itemId, createdAt, id)` and actorId.
+
+- CREATED requires a JSON object newValue; oldValue/fieldName/noteText are SQL null.
+- FIELD_CHANGED requires an allowed editable field and distinct non-SQL-null
+  JSON old/new values. Decimal snapshots can use strings to avoid precision loss.
+- ARCHIVED/RESTORED use fieldName archivedAt, JSON null for the active state,
+  and a JSON string timestamp for the archived state. Prisma.JsonNull differs
+  from Prisma.DbNull; see `docs/item-history.md`.
+- NOTE requires non-blank noteText and null field/value fields.
+- SQL CHECK enforces payload combinations; triggers reject UPDATE/DELETE/TRUNCATE
+  for every row, including manager-authored entries. No updatedAt column.
+- Normal Prisma diffs do not fully cover SQL-only CHECK/function/trigger semantics.
+  Preserve those migration objects and run the explicit database suite.
+- Live rollback-only tests passed valid/invalid shapes, immutability using both
+  Prisma and raw SQL, FK retention, note protection, ordering, and trigger presence.
+  All synthetic records rolled back.
+
+This is a table foundation, not automatic audit coverage. No Item mutation/notes
+API or timeline UI is implemented yet. Future services must derive actor/old
+values from server/database state and write item changes/events atomically.
 
 ### LowStockEpisode — dismissal belongs to a low-stock episode
 
