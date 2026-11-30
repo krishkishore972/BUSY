@@ -47,6 +47,17 @@ changes. Preserve the assignment text.
 - Every auth model needs a Prisma `@default(uuid(7))` ID default: the installed
   Better Auth Prisma adapter may omit IDs in UUID mode. These are client-side
   generators, not SQL defaults. Preserve them and regenerate after schema changes.
+- Location and LocationAssignment tables are implemented in
+  `20261129000100_locations_and_assignments`. Assignment PK is `(userId, locationId)`;
+  names are non-blank but not unique. Preserve the SQL-only name CHECK and restrictive
+  FKs. Manager-only location create/list UI is at `/manager/locations`, using
+  shared manager checks; assignment APIs/UI and role enforcement are still pending.
+  See `docs/locations.md` for tested behavior and remaining browser checks.
+- `pnpm test:db:locations` explicitly runs a live database constraint test using
+  synthetic records and transaction rollback; it is not part of default `pnpm test`.
+- Generic manager authorization lives in `lib/authorization.ts`; existing staff
+  provisioning aliases reuse it. Protect location reads and every Server Action,
+  not only navigation. Never accept location creator identity from form input.
 - Better Auth login/logout and a protected home page are implemented; see
   `docs/authentication.md` for verification and pending live-database checks.
   Session creation and protected page reads check active status. Inventory role

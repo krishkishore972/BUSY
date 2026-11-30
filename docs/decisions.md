@@ -100,3 +100,19 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Why:** Direct service reuse avoids unnecessary internal HTTP/cookie handling. Shared permission policy and current-user reads keep endpoint and action checks aligned.
 - **Behavior:** Redirect unauthorized page visits; return safe action errors on expired/non-manager sessions. Keep name/email on failure, clear form on success, never retain password in returned state. Creation does not auto-sign in the new staff.
 - **Verification:** Isolated workflow tests cover manager-session preservation, staff login, duplicate denial, staff denial, and blocked signup. Actual authenticated browser/live PostgreSQL form execution remains unverified.
+
+## Decision 13 — Explicit staff/location join table
+
+- **Chose:** Implement the approved Location/LocationAssignment foundation with native UUID references, composite `(userId, locationId)` assignment PK, assigning-manager reference, restrictive deletion, and lookup indexes.
+- **Rejected:** Arrays of location IDs on User, duplicate assignment rows, or cascading deletion of users/locations through assignment operations.
+- **Why:** This directly represents the required many-to-many relationship and retains creator/assigner identity without introducing unrelated inventory features.
+- **Scope:** Non-blank location names are enforced in SQL. Name uniqueness is not introduced without approval. Role and active-status enforcement belong in the upcoming server operations, not an unsupported cross-table CHECK.
+- **Verification:** Additive migration applied and Prisma Client regenerated. Explicit live test uses transaction rollback to test constraints without leaving demo data; default tests remain independent of live database writes.
+
+## Decision 14 — Manager location page and service-level authorization
+
+- **Chose:** `/manager/locations` with the existing shadcn/Zod/Server Action form pattern, an authorized server-side list of 20 per page, and session-derived creator identity.
+- **Rejected:** Client-only permission checks, client-supplied createdById, unbounded browser-side listing, or moving existing working routes just to introduce a manager namespace.
+- **Why:** The owner approved create/list location management. Guarding page data and each mutation protects direct calls and stale forms; shared manager policy prevents staff/location checks drifting apart.
+- **Details:** Count and rows use a repeatable-read snapshot, newest-first stable sorting, and safe pagination. Revalidate after creation; do not silently add name uniqueness. Optional descriptions normalize to null.
+- **Trade-offs:** Form input limits are 100 characters for name and 2,000 for description. Location counts/offset pages may need optimization at scale. Browser create/refresh checks and assignment management remain pending.

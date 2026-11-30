@@ -85,3 +85,43 @@ Initial name/email are retained on errors; passwords are never placed in returne
 state and are cleared by the action-form reset. No database/schema change.
 Authenticated UI/live action integration is still pending; isolated auth workflow
 and anonymous production-page redirect checks passed.
+
+## Location and assignment database foundation
+
+`Location` and `LocationAssignment` are implemented in Prisma/PostgreSQL via
+`20261129000100_locations_and_assignments`. User has separate named relations for
+created locations, assigned staff links, and assignments made as a manager.
+Assignments use a composite key and restrictive foreign keys; unassigning removes
+only the link. Location names reject blank values but are not unique.
+
+This is a schema-only slice. No location/assignment API, UI, or role/assignment
+authorization is implemented yet. The next operations must derive creator/assigner
+from the active manager session and validate assignee role server-side.
+`pnpm test:db:locations` is an explicit rollback-only database test, separate from
+the default in-memory/application test suite.
+
+## Manager location creation and listing
+
+```text
+Manager home -> /manager/locations (Suspense)
+  -> getManagerLocations -> requireManagerUser
+  -> PostgreSQL repeatable-read count + ordered page of 20
+  -> shadcn location list + CreateLocationForm
+  -> createLocationAction -> submitCreateLocation
+  -> fresh active-user/manager check -> Zod -> Prisma location.create
+  -> revalidatePath + safe success state
+```
+
+Manager-only management routes use the `/manager` namespace without moving the
+existing staff page. `lib/authorization.ts` owns the shared active-manager policy;
+the account permission module keeps its old exports as aliases. Location data
+reads have a server guard even if later called outside the current page.
+
+The database creator column comes only from the current session-backed user
+lookup. The form supplies name/description, not actor identity. Location list count
+and page rows share a repeatable-read snapshot; sorting is stable and newest first.
+Optional descriptions persist as null; names remain non-unique. No new tables or
+schema changes. Assignment management is still unimplemented.
+
+Tests and anonymous production HTTP checks passed; authenticated browser creation/
+automatic refresh remains a documented verification gap in `docs/locations.md`.

@@ -16,9 +16,12 @@ async function SignedInHome() {
       <p>{user.email}</p>
       <p className="mt-2 text-sm">Role: {user.role === "MANAGER" ? "Inventory manager" : "Warehouse staff"}</p>
       {user.role === "MANAGER" && (
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Button nativeButton={false} render={<Link href="/staff/new" />}>
             Create staff
+          </Button>
+          <Button variant="outline" nativeButton={false} render={<Link href="/manager/locations" />}>
+            Locations
           </Button>
         </div>
       )}

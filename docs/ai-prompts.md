@@ -331,3 +331,87 @@ Included isActive in the current-user helper's selected fields to support the
 shared authorization policy. Authenticated browser/live PostgreSQL form execution
 is still pending; did not describe the isolated workflow test as a live browser
 test. User work and staged changes were preserved.
+
+## Design the complete database
+
+### Prompt
+
+> create a db-design table:
+> mention all entities that can be a db table,
+> elaborate possible columns in every table,
+> draw relationships among the tables
+> explain the db-design
+
+### What you got
+
+Expanded existing `docs/schema.md` rather than adding a duplicate schema document:
+table inventory, existing Better Auth fields, proposed inventory column tables,
+Mermaid ER diagram, derived stock, immutable movements/timeline, alert episodes,
+optional import persistence, constraints, transactions, indexing/scaling risks,
+and open decisions. Only documentation changed; no schema migration or database
+operation was performed. User-reported staff creation is distinguished from
+independently executed tests.
+
+### What you corrected
+
+No owner correction yet. Candidate precision, naming rules, transfer access, alert
+dismissal semantics, and optional features remain proposals pending review.
+
+## Implement Location and LocationAssignment tables
+
+### Prompts, in order
+
+> > approve and implement only Location and LocationAssignment
+>
+> aproved, create location and location assignment tables
+
+During verification:
+
+> continue
+
+### What you got
+
+Added Prisma Location/LocationAssignment models and named User relationships,
+composite assignment PK, restrictive FKs, indexes, UUID/timestamp defaults, and a
+SQL non-blank name CHECK. Applied an additive migration and regenerated the client.
+Names remain non-unique pending an explicit policy. No APIs/UI or role-enforcement
+claims were added. Thirty existing tests, the explicit live rollback-only
+database test, schema-diff check, lint, and build/TypeScript passed. Existing
+accounts/data were preserved; synthetic test records were rolled back.
+
+### What you corrected
+
+The initial FK test reused an existing composite key when testing assignedById,
+so PostgreSQL rejected the duplicate PK before reaching the intended FK failure.
+Changed the test to an unused staff/location pair and reran successfully. This
+was a test-data error, not a defect in the tables. Role checks remain server-side
+work for the next slice; foreign keys only enforce referenced-row existence.
+
+## Create and list locations
+
+### Prompt
+
+> > 1. Create and list locations
+> > Add a Locations page.
+> > Show existing locations.
+> > Create a location with name and optional description.
+> > Set createdById from the manager’s session—not form input.
+> > Use shadcn, Zod, and Server Actions.
+>
+> lets start from here
+
+### What you got
+
+Added manager-only `/manager/locations`, paginated server list and empty/error
+states, shadcn/Zod/useActionState creation form, real Server Action with current
+manager checks and creator derivation, revalidation, and home navigation.
+Extracted generic manager policy while keeping account-policy exports compatible.
+Added 12 tests and extended rollback-only PostgreSQL coverage for creation and
+stored reads. All 42 tests, database suite, lint, and production build passed;
+anonymous production-page redirect checks passed. No schema/data migration or
+persistent test records. Authenticated browser create/refresh remains pending.
+
+### What you corrected
+
+No owner correction yet. Did not treat passing unit/rollback-only tests as proof
+of successful authenticated browser submission or automatic list refresh.

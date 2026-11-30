@@ -177,3 +177,55 @@ Answer each of these, in your own words.
 - Authenticated browser form/live action verification remains pending. Next:
   owner uses Create staff from the manager home page, then verifies staff login
   and duplicate feedback before starting location/assignment models.
+
+## Design step — full inventory database map
+
+- Owner reported that creating a staff account works, then requested all possible
+  tables/columns, relationships, and an explanation of the database design.
+- Updated `docs/schema.md` with the four actual auth tables, seven proposed core
+  inventory tables, optional CSV history entities, ER diagram, constraints,
+  derived stock/alert lifecycle, transaction boundaries, indexes, and risks.
+- Clearly marked proposals versus existing schema and listed unresolved material
+  decisions. No Prisma models, application code, migrations, or data changed.
+- No application test run needed for the documentation-only task. Next smallest
+  step: review location/assignment fields and uniqueness before implementing them.
+
+## Current step — Location and LocationAssignment tables
+
+- Owner approved these two entities only. Added Prisma models, named User
+  relations, UUID/timestamp defaults, composite assignment PK, and indexes.
+- Generated/reviewed an additive SQL diff, added non-blank name CHECK and
+  restrictive FKs, then applied `20261129000100_locations_and_assignments`.
+  Regenerated Prisma Client. No reset, bootstrap, or existing data modification.
+- Left location names non-unique because uniqueness remains undecided; did not
+  add APIs/UI or claim foreign keys enforce actor/assignee roles.
+- Added explicit `pnpm test:db:locations` rollback-only PostgreSQL coverage.
+- The first test run hit its own duplicate-PK setup before the intended invalid
+  assignedById FK check. Corrected the synthetic key combination, then the test
+  passed. No production code change was required for that test-data mistake.
+- Verification passed: 30 existing tests, one live constraint/many-to-many test,
+  live Prisma schema diff, lint, and production build/TypeScript.
+- Synthetic users/locations were rolled back; absence was checked after the
+  successful test. Existing manager/staff accounts remained untouched.
+- Exit criteria for database foundation are met. Full location-management feature
+  is not complete until server authorization, APIs/UI, and workflow tests exist.
+- Next smallest task: manager-only location creation with Zod and existing form
+  conventions, then staff assignment/unassignment.
+
+## Current step — manager Locations page and create form
+
+- Documented scope/acceptance checks in `docs/locations.md` before coding.
+- Added `/manager/locations` list/create page, manager home navigation, shadcn
+  textarea form with Zod/useActionState/Server Action, revalidation and route errors.
+- Reused the existing table. Creator is derived from the current manager session;
+  actions and queries guard permissions server-side. Extracted generic manager
+  policy and retained staff-policy aliases to preserve existing callers.
+- Server listing uses 20-per-page pagination and a consistent count/row snapshot.
+- All 42 tests passed; live rollback-only location DB test passed with creation,
+  creator-spoof rejection, stored ordered reads, and existing constraint coverage.
+  Lint, production build/TypeScript, and anonymous production HTTP checks passed.
+- No migration, persistent test locations/users, or existing-record changes.
+- Authenticated browser create/refresh and direct staff-page navigation remain
+  manual checks. Assignment management and location edit/delete are not included.
+- Next smallest step: owner verifies location creation and reload as a manager;
+  then implement staff assignment/unassignment against these locations.

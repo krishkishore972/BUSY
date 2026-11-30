@@ -18,17 +18,20 @@ enum Role {
 }
 
 model User {
-  id            String    @id @default(uuid(7)) @db.Uuid
-  name          String
-  email         String    @unique
-  role          Role      @default(STAFF)
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
-  emailVerified Boolean   @default(false)
-  image         String?
-  sessions      Session[]
-  accounts      Account[]
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  name                String
+  email               String               @unique
+  role                Role                 @default(STAFF)
+  isActive            Boolean              @default(true)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  emailVerified       Boolean              @default(false)
+  image               String?
+  sessions            Session[]
+  accounts            Account[]
+  createdLocations    Location[]           @relation("LocationCreator")
+  locationAssignments LocationAssignment[] @relation("AssignedStaff")
+  assignmentsMade     LocationAssignment[] @relation("AssignmentManager")
 
   @@map("user")
 }
@@ -79,4 +82,35 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Location {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  description String?
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  createdBy   User                 @relation("LocationCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignments LocationAssignment[]
+
+  @@index([createdById])
+  @@map("location")
+}
+
+model LocationAssignment {
+  userId       String   @db.Uuid
+  locationId   String   @db.Uuid
+  assignedById String   @db.Uuid
+  assignedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  user       User     @relation("AssignedStaff", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignedBy User     @relation("AssignmentManager", fields: [assignedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([userId, locationId])
+  @@index([locationId])
+  @@index([assignedById])
+  @@map("location_assignment")
 }

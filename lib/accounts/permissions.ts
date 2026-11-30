@@ -1,11 +1,5 @@
-export type AccountActor = { role: string; isActive: boolean } | null;
-
-export function staffCreationAccessError(actor: AccountActor) {
-  if (!actor?.isActive) {
-    return { status: 401, message: "Authentication required. Please sign in again." };
-  }
-  if (actor.role !== "MANAGER") {
-    return { status: 403, message: "Manager access required." };
-  }
-  return null;
-}
+// Preserve the existing account API while sharing policy with other manager tools.
+export {
+  managerAccessError as staffCreationAccessError,
+  type AuthActor as AccountActor,
+} from "../authorization.ts";
