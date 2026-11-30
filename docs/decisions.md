@@ -116,3 +116,11 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Why:** The owner approved create/list location management. Guarding page data and each mutation protects direct calls and stale forms; shared manager policy prevents staff/location checks drifting apart.
 - **Details:** Count and rows use a repeatable-read snapshot, newest-first stable sorting, and safe pagination. Revalidate after creation; do not silently add name uniqueness. Optional descriptions normalize to null.
 - **Trade-offs:** Form input limits are 100 characters for name and 2,000 for description. Location counts/offset pages may need optimization at scale. Browser create/refresh checks and assignment management remain pending.
+
+## Decision 15 — Transactional manager assignment operations
+
+- **Chose:** `/manager/assignments` with separate assign/unassign Server Actions, shared UUID validation and manager policy, session-derived assigner, and transactional current-role checks.
+- **Rejected:** Trusting picker contents/hidden fields, assigning manager accounts, or deleting users/locations when removing a link.
+- **Why:** The owner approved manager-only many-to-many assignment management. Ordered user-row locks stabilize actor/target roles while the write occurs; PK errors remain the duplicate safety net.
+- **Behavior:** STAFF may be inactive but assignment never enables the account. Unassign is idempotent and can clean up a legacy link after role promotion; assigning new links still requires STAFF.
+- **Trade-offs:** Assignment rows are paged but picker options load all minimal-field staff/locations for this small-distributor slice. No bulk UI, transfer policy, or stock-operation authorization is implied. Browser/concurrency checks remain pending despite isolated and rollback-only DB coverage.

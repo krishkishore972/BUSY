@@ -415,3 +415,38 @@ persistent test records. Authenticated browser create/refresh remains pending.
 
 No owner correction yet. Did not treat passing unit/rollback-only tests as proof
 of successful authenticated browser submission or automatic list refresh.
+
+## Build staff/location assignment management
+
+### Prompt
+
+> > First, confirm you can create a location and see it after reloading.
+>
+> yes i can create and see after reloading
+>
+> > Then we’ll build a manager-only assignment screen to:
+> > Select a location and staff member.
+> > Assign staff to multiple locations.
+> > Show existing assignments.
+> > Unassign staff without deleting users or locations.
+> > Display a helpful message for duplicate assignments.
+> > The server must reject unauthorized requests and ensure the assignee is a STAFF account—not a manager.
+>
+> build
+
+### What you got
+
+Added manager-only `/manager/assignments`, staff/location picker form, paged links,
+and Unassign controls using shadcn/Server Actions. Added UUID validation, safe state/
+errors, current-user authorization, transactional role checks/ordered row locks,
+server-owned assigner, duplicate handling, and harmless repeat removal. No schema
+change. All 51 tests, expanded rollback-only PostgreSQL suite, lint, and build/
+TypeScript passed. Anonymous production HTTP checks passed. Existing records were
+not changed; synthetic test records rolled back.
+
+### What you corrected
+
+Removed an extra closing delimiter while extending the database test before
+running verification. No production bug was discovered by the final test runs.
+Authenticated browser selection/create/remove/reload and concurrent HTTP requests
+remain unverified; picker options remain unpaginated as a documented scale limit.

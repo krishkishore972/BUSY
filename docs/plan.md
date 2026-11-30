@@ -229,3 +229,22 @@ Answer each of these, in your own words.
   manual checks. Assignment management and location edit/delete are not included.
 - Next smallest step: owner verifies location creation and reload as a manager;
   then implement staff assignment/unassignment against these locations.
+
+## Current step — manager assignment screen
+
+- Owner verified location create/reload and approved staff assignment/unassignment.
+- Documented acceptance checks before coding. Added manager-only
+  `/manager/assignments`, home navigation, staff/location selectors, list pagination,
+  safe duplicate feedback, and per-row Unassign.
+- Added shared Zod/state/submission helpers and transaction service, with current
+  active-manager checks, ordered row locks, STAFF validation for new links, and
+  session-derived assigner. Removal never deletes users/locations; repeated removal
+  is safe. No role-change/account-activation feature or schema migration.
+- All 51 tests passed; expanded rollback-only PostgreSQL suite passed real assign/
+  unassign, role/stale-selection checks, duplicate handling, and record retention.
+  Lint, production build/TypeScript, and anonymous production HTTP checks passed.
+- No persistent test users, locations, or assignments remain. Existing data intact.
+- Authenticated browser assignment/pending/refresh/reload checks and concurrent
+  HTTP load remain unverified. Pickers are minimal-field but not paged yet.
+- Next: owner verifies assign/reload/unassign as a manager, then proceed to category/
+  item design. Movement operations must later enforce assignments.

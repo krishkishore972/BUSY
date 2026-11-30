@@ -51,13 +51,19 @@ changes. Preserve the assignment text.
   `20261129000100_locations_and_assignments`. Assignment PK is `(userId, locationId)`;
   names are non-blank but not unique. Preserve the SQL-only name CHECK and restrictive
   FKs. Manager-only location create/list UI is at `/manager/locations`, using
-  shared manager checks; assignment APIs/UI and role enforcement are still pending.
+  shared manager checks. Assignment management is at `/manager/assignments` with
+  manager-only Server Actions; new assignees must have STAFF role. Unassign removes
+  only the link. See `docs/location-assignments.md` for tested behavior and limits.
   See `docs/locations.md` for tested behavior and remaining browser checks.
 - `pnpm test:db:locations` explicitly runs a live database constraint test using
   synthetic records and transaction rollback; it is not part of default `pnpm test`.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
   provisioning aliases reuse it. Protect location reads and every Server Action,
   not only navigation. Never accept location creator identity from form input.
+- Assignment writes lock actor/target user rows in stable ID order and recheck
+  roles/status inside a transaction. assignedById comes from the manager session.
+  Inactive STAFF links do not reactivate accounts; legacy links can be removed
+  even after promotion. Movement authorization is still future work.
 - Better Auth login/logout and a protected home page are implemented; see
   `docs/authentication.md` for verification and pending live-database checks.
   Session creation and protected page reads check active status. Inventory role

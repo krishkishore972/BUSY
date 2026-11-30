@@ -23,6 +23,9 @@ async function SignedInHome() {
           <Button variant="outline" nativeButton={false} render={<Link href="/manager/locations" />}>
             Locations
           </Button>
+          <Button variant="outline" nativeButton={false} render={<Link href="/manager/assignments" />}>
+            Staff assignments
+          </Button>
         </div>
       )}
       <p className="mt-8 text-sm">

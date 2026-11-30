@@ -83,3 +83,10 @@ than claiming unperformed checks.
 - No schema migration, bootstrap, persistent demo data, or existing-record changes.
   Assignment management, location editing/deletion, unique-name policy, rate limits,
   and idempotency controls remain out of this slice.
+
+## Owner verification and next slice
+
+The owner reported successful location creation and persistence after reload.
+That is user-reported verification, not an agent browser test. Assignment
+management has subsequently been added at `/manager/assignments`; its separate
+scope, tests, and remaining browser checks are in `docs/location-assignments.md`.

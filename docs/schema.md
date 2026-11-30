@@ -144,7 +144,9 @@ auth tables/data were not reset or altered. Prisma Client was regenerated.
 - Role checks (MANAGER creator/assigner, STAFF assignee), active status, and
   assignment permissions are **not enforced by these FKs**. They remain required
   server rules. Location creation/listing now checks active-manager status through
-  the Server Action/data layer; assignment server operations remain pending.
+  the Server Action/data layer. Assignment mutation services now recheck an active
+  manager and the STAFF assignee role inside a row-locking transaction. These
+  application rules do not become database CHECK constraints.
 
 Verification: the 30 existing tests pass; `pnpm test:db:locations` passes an
 explicit live rollback-only constraint test covering many-to-many assignments,
@@ -158,6 +160,13 @@ description to null. createdById is taken from the current active-manager sessio
 The SQL non-blank CHECK remains a backstop. The rollback-only database test now
 also verifies creation via the submission helper and reading persisted ordered
 locations; real authenticated browser creation/refresh still needs manual checking.
+
+Assignment management now uses the existing composite key and FKs, with no schema
+change. The assign service takes assignedById from the session-backed manager ID,
+rejects manager assignees, and catches duplicate PK errors. Unassign deletes only
+the selected pair (including harmless repeat removal); it preserves users/locations.
+The extended live rollback-only suite verified role enforcement and these mutation
+paths. Browser assign/unassign/reload remains unverified by the agent.
 
 ### Category
 

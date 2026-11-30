@@ -125,3 +125,29 @@ schema changes. Assignment management is still unimplemented.
 
 Tests and anonymous production HTTP checks passed; authenticated browser creation/
 automatic refresh remains a documented verification gap in `docs/locations.md`.
+
+## Staff/location assignment management
+
+```text
+Manager home -> /manager/assignments (Suspense)
+  -> guarded repeatable-read list/options query
+  -> shadcn staff/location form + per-row Unassign forms
+  -> fixed assign/unassign Server Actions
+  -> fresh actor lookup + UUID validation
+  -> changeAssignment transaction
+     -> ordered user-row locks + current active-manager check
+     -> assign: verify STAFF + location -> insert composite pair
+     -> unassign: delete only composite pair, no-op if absent
+  -> safe feedback + revalidatePath
+```
+
+No schema changes or generic public assignment API were needed. The existing
+composite PK protects duplicates; application errors translate violations into
+useful messages. Assigners are session-derived. Manager choices are excluded from
+the picker and rejected again in the transaction, so hidden/tampered form values
+cannot bypass policy. Inactive staff remain inactive after assignment.
+
+List rows are paged; minimal-field picker options are currently unpaginated, a
+documented small-scope trade-off. Removing a promoted user's legacy link is allowed
+because it removes rather than grants responsibility. Stock-movement permission
+checks and transfer policy remain future work. See `docs/location-assignments.md`.
