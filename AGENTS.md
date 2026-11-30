@@ -82,6 +82,23 @@ changes. Preserve the assignment text.
   See `docs/items.md` for normalization, archive/no-op policy and browser gaps.
 - Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
   exports are compatibility aliases. Preserve consistent server-side page reads.
+- Stock ledger is implemented in `lib/stock/record-movement.ts` and `/stock`, with
+  migration `20261201000100_stock_ledger` applied to the configured app/public
+  database after explicit owner approval. Confirm future production migrations; see
+  `docs/stock-ledger.md`. Client generation/build does not apply the migration.
+- All movement writers must lock/recheck the actor then lock the Item row and read
+  balances AFTER that lock in READ COMMITTED. Staff need both transfer assignments;
+  issues/adjustments/transfers cannot leave local stock negative, even for managers.
+  Reuse the service for future CSV; never insert movements directly in app code.
+  Exact derived sums use SQL numeric + scaled BigInt, not Number.
+- Movement requestId is unique and replay compares actor + normalized payload.
+  Same request reuses the movement; changed payload/actor conflicts. Preserve keys
+  on uncertain failure. Stock ledger UPDATE/DELETE/TRUNCATE are blocked by SQL
+  triggers. Do not rewrite movements to correct mistakes.
+- `pnpm test:db:stock` applies all migrations and commits synthetic fixtures in a
+  unique temporary schema, runs real concurrent transactions, then removes only
+  that schema. It does NOT migrate/edit public tables. Other DB suites remain
+  rollback-only. Authenticated stock browser verification remains pending.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
   provisioning aliases reuse it. Protect location reads and every Server Action,
   not only navigation. Never accept location creator identity from form input.

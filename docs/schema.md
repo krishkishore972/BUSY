@@ -11,8 +11,9 @@ Answer each of these, in your own words.
 ## Full database design — existing tables and proposed inventory schema
 
 **Status:** mixed implemented schema and design proposal. User, Session, Account,
-Verification, Location, LocationAssignment, Category, Item, and ItemEvent exist in `prisma/schema.prisma`.
-The remaining inventory entities are proposals. The owner has
+Verification, Location, LocationAssignment, Category, Item, ItemEvent, and
+StockMovement exist in `prisma/schema.prisma` and the configured app database.
+LowStockEpisode remains a proposal. The owner has
 reported successful manager login and staff creation; that is user-reported
 workflow evidence. Historical verification notes below describe earlier steps.
 The original design-only step made no database changes. The subsequent approved
@@ -30,13 +31,13 @@ location/assignment migration is recorded below.
 | LocationAssignment / `location_assignment` | Implemented | Staff-to-location many-to-many link |
 | Category / `category` | Implemented | Manager-maintained item grouping |
 | Item / `item` | Implemented | Product catalogue, reorder threshold, archive status |
-| StockMovement | Proposed | Immutable receipt, issue, transfer, or adjustment |
+| StockMovement / `stock_movement` | Implemented and migrated | Immutable receipt, issue, transfer, or adjustment |
 | ItemEvent / `item_event` | Implemented | Immutable creation, field-change, archive, and note timeline |
 | LowStockEpisode | Proposed | Low-stock lifecycle and dismissal state |
 | ImportBatch | Optional | Persisted CSV import summary, only if resumable/history UX is approved |
 | ImportRowResult | Optional | Persisted per-row outcomes; not necessary for synchronous reports |
 
-There are **11 core tables: nine implemented plus two proposed**. Optional import
+There are **11 core tables: ten applied and one proposed**. Optional import
 tables are not required to satisfy per-row CSV feedback. Roles and movement kinds
 can be PostgreSQL enums, not separate tables. MVP unit of measure can be an Item
 field; a conversion/unit catalogue is optional later work.
@@ -261,7 +262,7 @@ authenticated browser creation/editing and list refresh remain unverified.
 | `reason` | `text`, nullable | Required non-blank for adjustment |
 | `recordedById` | `uuid` FK User | Actor from authenticated session |
 | `recordedAt` | `timestamptz(3)` | Server recording time; ordering uses time plus ID |
-| `idempotencyKey` | `uuid`/`text`, nullable, unique | Proposed retry protection; contract/scope pending |
+| `requestId` | `uuid`, non-null, unique | Same actor/normalized payload replays; changed actor/payload conflicts |
 
 Database CHECK constraints should enforce:
 
@@ -281,6 +282,43 @@ A transfer is **one movement row**, not two separately editable operations.
 Derived queries apply `-quantity` at the source and `+quantity` at the destination.
 No separate ledger-entry table is needed in this MVP design. If a later double-entry
 model is chosen, enforce its paired-entry invariants before switching representations.
+
+Owner-approved movement policy (implemented in service; migration applied): staff transfers require
+assignment to both source and destination; active managers do not need assignment.
+Issues and adjustments must leave the affected location balance at least zero,
+including manager actions. Stock elsewhere cannot cover a local shortfall.
+Transfers already require non-negative balances by the assignment. The service
+serializes balance-changing operations on Item rows; table CHECK constraints alone
+cannot validate aggregate ledger balances.
+
+#### StockMovement implementation and constraints
+
+`20261201000100_stock_ledger` creates MovementKind enum and table with the columns
+above, native UUID IDs/references and server-default timestamptz(3) recordedAt.
+The service overrides recordedAt after lock acquisition to avoid transaction-start
+time ordering artifacts. Item/User/Location relationships are one-to-many, with
+restrictive ON DELETE/UPDATE FKs for every reference.
+
+Indexes cover `(itemId, recordedAt, id)`, `(itemId, locationId, kind)`,
+`(itemId, sourceLocationId)`, `(itemId, destinationLocationId)` and each recorder/
+location FK. requestId has a unique index. The finite-value and payload-shape
+CHECKs reject NaN/Infinity, illegal signs/locations and blank adjustment reasons.
+Triggers reject UPDATE/DELETE/TRUNCATE even for manager-authored rows.
+
+Permissions, archived checks, input scale rejection, aggregate non-negativity and
+idempotency-payload comparison live in the shared service. PostgreSQL numeric(18,3)
+can round over-precision raw inputs, so validation must reject them before storage.
+Direct privileged inserts can bypass service checks; no SQL insert-time aggregate
+trigger was added. All future app/CSV writers must use the shared locking policy.
+Read queries aggregate SQL numerics; service/display combine them with scaled
+BigInt, without floating-point precision loss. No balance table/column was added.
+
+The migration and concurrency/immutability checks passed in a uniquely created
+test schema that was then removed. After subsequent explicit owner approval, the
+app/public migration was applied and client regenerated. Read-only checks verified
+the table, enabled triggers, CHECKs, restrictive FKs and unique request index;
+schema diff is clean. Deployment and remaining browser verification are documented
+in `docs/stock-ledger.md`.
 
 ### ItemEvent — implemented immutable item timeline and notes
 

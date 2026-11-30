@@ -15,6 +15,9 @@ async function SignedInHome() {
       <h2 className="mb-2 text-xl font-medium">Welcome, {user.name}</h2>
       <p>{user.email}</p>
       <p className="mt-2 text-sm">Role: {user.role === "MANAGER" ? "Inventory manager" : "Warehouse staff"}</p>
+      <div className="mt-6">
+        <Button nativeButton={false} render={<Link href="/stock" />}>Stock and movements</Button>
+      </div>
       {user.role === "MANAGER" && (
         <div className="mt-6 flex flex-wrap gap-3">
           <Button nativeButton={false} render={<Link href="/staff/new" />}>
@@ -35,7 +38,7 @@ async function SignedInHome() {
         </div>
       )}
       <p className="mt-8 text-sm">
-        You are signed in. Inventory tools will be added in the next phases.
+        Record stock movements above. Managers also maintain items, locations, and staff access.
       </p>
     </section>
   );

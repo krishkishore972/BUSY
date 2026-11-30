@@ -1,5 +1,43 @@
 # Architecture
 
+## Append-only stock ledger — implemented and migrated
+
+```text
+Active user -> /stock -> /stock/[id]
+  -> repeatable-read positions + paged history + permitted location picker
+  -> shadcn next/form/useActionState -> recordMovementAction
+  -> current session -> Zod -> shared recordMovement service
+     -> READ COMMITTED transaction
+     -> lock actor, recheck status/role, check requestId replay
+     -> lock item, check replay/archive, locations and assignments
+     -> grouped SQL ledger sums -> exact scaled integer balance validation
+     -> insert one permanent movement -> commit
+  -> rotate request key on success, revalidate stock/detail
+```
+
+Staff require assignment at both transfer endpoints; managers act anywhere.
+Negative resulting local stock is rejected for issues/adjustments/transfers.
+Actor locks stabilize status and assignment changes, which use the same user
+lock. Item locks serialize all movement writers with item archive/edit operations.
+READ COMMITTED balance queries run after lock acquisition and see the latest
+committed movement. Transactions for different items may proceed concurrently,
+although same-actor writes serialize on the user lock.
+
+One transfer row encodes both location effects. On-hand quantities are never
+stored. Three grouped numeric sums (local, outgoing, incoming) feed both validation
+and display; queries are awaited sequentially on the transaction's single pg
+connection, avoiding deprecated overlapping client.query calls. Scaled BigInt
+arithmetic preserves fractions even for large totals.
+Unique request IDs prevent duplicates; bounded retries handle only rolled-back
+P2034/P2002 conflicts. Database triggers forbid UPDATE/DELETE/TRUNCATE.
+
+Migration `20261201000100_stock_ledger` was tested in isolated schemas, then applied
+to the app/public database after explicit owner approval. Read-only metadata checks
+verified CHECKs/FKs/unique index/enabled triggers; schema diff is clean.
+Real concurrency tests passed; active-user
+browser workflow/deployment remain pending. See `docs/stock-ledger.md` for the
+deployment gate, administrative/direct-insert limits, and excluded features.
+
 ## Manager item lifecycle and atomic history
 
 ```text

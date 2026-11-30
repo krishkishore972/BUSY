@@ -618,3 +618,96 @@ operation/stage/exception classification/Prisma code only. Raw error details and
 user data stay out of both logs and action state. HTTP 200 is not proof of a saved
 record. The reported browser failure remains unresolved pending its diagnostic
 line; did not invent a database or category root cause.
+
+## Approve stock-movement policies
+
+### Prompt
+
+> > Recommended rules to approve
+> > Staff transfers require assignment to both locations.
+> > Issues and adjustments cannot make stock negative at a location.
+>
+> approved
+
+### Result
+
+Recorded approved policies in Decision 20, proposed movement schema notes and
+progress tracker. Both-endpoint assignment means application access, not physical
+presence. Managers can transfer anywhere but cannot bypass non-negative stock.
+Owner separately reported the item lifecycle/history workflow working. No ledger
+code, migration, or test run was implied by this documentation-only approval.
+
+## Design and implement the append-only stock ledger
+
+### Prompts
+
+> > Next: design and build the append-only stock ledger, with server-side permissions and safe concurrent transactions.
+>
+> give me the design for this
+
+Owner then asked what Decimal(18,3) meant; explained exact total/fractional digit
+limits and that sign rules are separate business validation.
+
+> ok go ahead and implement this design
+
+### Result and verification
+
+Added StockMovement enum/model/migration with immutable triggers, finite/payload
+CHECKs, restrictive FKs, unique request identity and indexes. Implemented shared
+transactional movement service with actor/item locks, permission/archive/balance
+checks, exact aggregation, replay/conflict handling and bounded safe retries.
+Added active-user stock catalogue, per-item balances/movement form/history,
+manager navigation integration, shadcn validation/state/errors and revalidation.
+
+76 default tests, lint, build/TypeScript and anonymous production-mode HTTP checks
+passed. New DB suite applied all migrations to unique temporary schemas and used
+real committed concurrent transactions, then removed the test schemas and verified
+absence. Both runs passed; second included lock-wait archive/assignment cases,
+large aggregate precision and extra retry coverage. Public tables were not migrated
+or edited. Authenticated browser workflow and applying migration to the app remain
+pending; do not confuse isolated DB evidence with a production rollout.
+
+### Implementation refinements and limits
+
+Used scaled BigInt after SQL numeric sums instead of default-precision Decimal
+addition, to preserve fractional quantities in very large totals. Existing owner
+work was preserved. No failing verification run occurred in this ledger slice.
+No optional features, mutable balances, app deployment, retained test fixtures or
+automatic production migration were added.
+
+## Apply approved stock ledger migration
+
+### Prompt
+
+> > May I apply the new migration to your configured database?
+>
+> migrate
+
+### Result
+
+Confirmed exactly one pending migration, reviewed the additive SQL, applied
+`20261201000100_stock_ledger` using migrate deploy, and regenerated Prisma Client.
+Migration status reports all six applied; schema diff reports no difference.
+Read-only SQL catalogue assertions verified the table, both enabled immutability
+triggers, finite/payload CHECKs, five restrictive FKs and unique request index.
+No inventory test records inserted and no existing records changed. No app
+deployment/commit performed; authenticated browser workflow remains to verify.
+
+## Fix pg overlapping-query deprecation on stock detail
+
+### Prompt
+
+Owner reported:
+
+> DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+
+Next.js attributed the warning to StockItemContent's Suspense boundary.
+
+### Result
+
+Located Promise.all around three groupBy balance queries sharing one interactive
+transaction connection. Replaced with sequential awaits rather than removing
+Suspense or hiding warnings. Added a regression rejecting overlapping queries and
+checking exact signed balances. All 77 tests, lint, build/TypeScript and the
+isolated-schema stock DB/concurrency suite passed. No migration/data edits.
+Authenticated browser confirmation remains pending.

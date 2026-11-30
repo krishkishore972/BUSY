@@ -17,6 +17,7 @@ async function ItemContent({ params, searchParams }: Props) {
       <Link className="underline" href="/manager/items">Back to items</Link>
       <h1 className="break-words text-3xl font-semibold">{item.name}</h1>
       <p>{item.archivedAt ? "Archived — hidden from the active list." : "Active"}</p>
+      <Link className="inline-block underline" href={`/stock/${item.id}`}>View stock and movement history</Link>
       <LifecycleForm key={item.archivedAt?.toISOString() ?? "active"} itemId={item.id} archived={!!item.archivedAt} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card>

@@ -25,6 +25,13 @@ enum ItemEventKind {
   NOTE
 }
 
+enum MovementKind {
+  RECEIPT
+  ISSUE
+  TRANSFER
+  ADJUSTMENT
+}
+
 model User {
   id                  String               @id @default(uuid(7)) @db.Uuid
   name                String
@@ -43,6 +50,7 @@ model User {
   createdCategories   Category[]           @relation("CategoryCreator")
   createdItems        Item[]               @relation("ItemCreator")
   itemEvents          ItemEvent[]          @relation("ItemEventActor")
+  stockMovements      StockMovement[]
 
   @@map("user")
 }
@@ -103,8 +111,11 @@ model Location {
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
-  createdBy   User                 @relation("LocationCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  assignments LocationAssignment[]
+  createdBy    User                 @relation("LocationCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignments  LocationAssignment[]
+  movements    StockMovement[]      @relation("MovementLocation")
+  transfersOut StockMovement[]      @relation("TransferSource")
+  transfersIn  StockMovement[]      @relation("TransferDestination")
 
   @@index([createdById])
   @@map("location")
@@ -155,9 +166,10 @@ model Item {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 
-  category  Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy User        @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  category  Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy User            @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
   events    ItemEvent[]
+  movements StockMovement[]
 
   @@index([categoryId])
   @@index([createdById])
@@ -183,4 +195,35 @@ model ItemEvent {
   @@index([itemId, createdAt, id])
   @@index([actorId])
   @@map("item_event")
+}
+
+model StockMovement {
+  id                    String       @id @default(uuid(7)) @db.Uuid
+  itemId                String       @db.Uuid
+  kind                  MovementKind
+  quantity              Decimal      @db.Decimal(18, 3)
+  locationId            String?      @db.Uuid
+  sourceLocationId      String?      @db.Uuid
+  destinationLocationId String?      @db.Uuid
+  reason                String?
+  recordedById          String       @db.Uuid
+  recordedAt            DateTime     @default(now()) @db.Timestamptz(3)
+  requestId             String       @unique @db.Uuid
+
+  item        Item      @relation(fields: [itemId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedBy  User      @relation(fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  location    Location? @relation("MovementLocation", fields: [locationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  source      Location? @relation("TransferSource", fields: [sourceLocationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  destination Location? @relation("TransferDestination", fields: [destinationLocationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  // SQL migration enforces kind/payload checks and append-only triggers.
+  @@index([itemId, recordedAt, id])
+  @@index([itemId, locationId, kind])
+  @@index([itemId, sourceLocationId])
+  @@index([itemId, destinationLocationId])
+  @@index([recordedById])
+  @@index([locationId])
+  @@index([sourceLocationId])
+  @@index([destinationLocationId])
+  @@map("stock_movement")
 }

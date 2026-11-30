@@ -168,3 +168,47 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
   tests passed, with injected audit errors verifying rollback of item writes.
   Authenticated browser/concurrent HTTP tests remain pending. Future direct
   Prisma/SQL writers must not bypass this service; no database auto-audit is claimed.
+
+## Decision 20 — Transfer permissions and non-negative location stock
+
+- **Approved by owner:** Staff must be assigned to both source and destination to
+  record a transfer. Assignment means application permission, not physical presence.
+  Active managers can transfer between any locations without assignment.
+- **Approved by owner:** Issues and adjustments must not leave the affected
+  location's stock below zero, including manager actions. Negative adjustments
+  remain allowed when the resulting balance is non-negative and a reason is given.
+- **Rejected:** Source-only staff transfer permission and allowing negative stock
+  to compensate for receipts entered late.
+- **Scope:** Transfer non-negativity is already required by the assignment; issue/
+  adjustment protection and both-endpoint permissions resolve its open questions.
+  These are approved requirements, not implemented ledger behavior.
+- **Acceptance checks for implementation:** Deny staff assigned to only one endpoint;
+  allow both-endpoint staff and active managers. Permit a resulting balance of zero;
+  reject a negative balance at the affected location even if other locations have
+  stock. Concurrent debits must not collectively overspend. Reject without partial
+  ledger writes, and enforce the same policy for all future write/import paths.
+
+## Decision 21 — One-row transfers, item locks and persistent request identity
+
+- **Chose:** One StockMovement row per business operation, including both endpoints
+  for transfers. Derive stock from grouped numeric ledger sums. Use actor -> item
+  row locks in READ COMMITTED, with balance reads after the item lock.
+- **Rejected:** Mutable stock balances, independently committed transfer legs,
+  unlocked read-then-insert, and optimistic assumptions about staff assignments.
+- **Why:** One insertion cannot leave a half-transfer. Item locks are a simple,
+  verifiable serialization point shared with archive operations. Actor locks also
+  coordinate with existing assignment changes. This intentionally limits same-item
+  and same-actor throughput in exchange for understandable correctness.
+- **Exact arithmetic:** Store Decimal(18,3), aggregate with SQL numeric, then combine
+  decimal sums using BigInt thousandths. This is an implementation refinement over
+  the proposed Decimal arithmetic: it avoids floating point AND default Decimal
+  arithmetic precision limits on large accumulated totals.
+- **Idempotency:** Unique requestId and normalized actor/payload comparison. Same
+  request replays even after archive/unassignment, but requires an active actor;
+  changed payload/actor conflicts. Retry only P2034/P2002, at most three attempts.
+- **Verification:** Real committed concurrency and post-insert rollback tests
+  passed in disposable synthetic schemas. SQL CHECKs/immutability triggers were
+  exercised. Public migration and authenticated browser verification remain pending.
+- **Operational boundary:** Do not silently migrate potentially production-connected
+  tables. The migration is prepared, client generated and isolated tests pass;
+  owner target confirmation is required before the application database migration.

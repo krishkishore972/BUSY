@@ -1,5 +1,60 @@
 # Plan
 
+## Stock-detail pg warning fix
+
+- Reported pg's concurrent client.query deprecation surfaced at the Suspense
+  boundary. Root source was Promise.all over three balance queries on one
+  transaction connection, not the page's Suspense component.
+- Replaced with sequential awaits and added a non-overlap/balance regression.
+- 77 tests, lint, build/TypeScript and isolated-schema stock DB/concurrency suite
+  passed. No migration, production data change or deployment. Next: reload stock
+  detail and confirm the warning is gone in the owner's authenticated workflow.
+
+## Stock ledger migration — owner approved and applied
+
+- Owner replied “migrate” to the configured-database confirmation request.
+- Reviewed the additive migration and confirmed only
+  `20261201000100_stock_ledger` was pending, then ran migrate deploy and generate.
+- All six migrations applied; Prisma schema diff reports no difference.
+- Read-only catalogue assertions passed for the table, both enabled triggers,
+  both CHECK constraints, five restrictive FKs and unique requestId index.
+- No inventory records inserted/modified, no application deployment or commit.
+  Application code was unchanged; prior isolated-schema concurrency evidence
+  remains recorded below. Authenticated browser testing is still pending.
+- Next: restart dev server to clear cached Prisma Client and verify authenticated
+  receive -> transfer -> issue -> adjustment -> inspect history.
+
+## Current step — stock ledger implementation
+
+- Implemented approved receipts/issues/transfers/adjustments design after recording
+  scope/acceptance in `docs/stock-ledger.md`. Added model/migration, SQL immutability/
+  payload/FK protections, shared record service, exact ledger balances and UI.
+- `/stock` is available to active users; `/stock/[id]` shows per-location balances,
+  permitted movement form and immutable paged history. Item management remains
+  manager-only and links to the new view.
+- 76 default tests, lint, production build/TypeScript and anonymous HTTP checks
+  passed. The stock DB suite passed twice (expanded second run), with real commits,
+  concurrent overspending/replay races, waited-on archive/assignment tests, atomic
+  rollback, exact sums and SQL mutation rejection in isolated synthetic schemas.
+- Only test-owned schemas were removed; public tables/real inventory were not
+  migrated or changed. No deployment, commit or authenticated browser test.
+- App migration is intentionally pending confirmation of target database. Next:
+  approve/apply `20261201000100_stock_ledger`, restart/redeploy generated client,
+  then verify receive -> transfer -> issue -> adjustment -> history using both roles.
+- No elapsed-time estimate was tracked for this slice; do not fabricate it.
+  CSV/full discovery/alerts/dashboard/notes remain separate required slices.
+
+## Approved next-step movement rules
+
+- Owner reports create/edit/archive/restore/reload/history now working; this is
+  owner verification, not an assistant-run authenticated browser test.
+- Owner approved staff assignment to both transfer endpoints and blocking
+  negative location balances for issues/adjustments, including manager actions.
+  Recorded Decision 20 and the proposed movement schema policy.
+- Documentation only in this step; no ledger implementation, migration or tests
+  executed. Next: design the smallest append-only ledger slice with transaction/
+  concurrency and permission acceptance checks before coding.
+
 ## Item creation failure investigation
 
 - Owner reported generic save feedback despite HTTP 200. Re-ran rollback-only
