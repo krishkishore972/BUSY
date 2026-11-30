@@ -248,3 +248,23 @@ Answer each of these, in your own words.
   HTTP load remain unverified. Pickers are minimal-field but not paged yet.
 - Next: owner verifies assign/reload/unassign as a manager, then proceed to category/
   item design. Movement operations must later enforce assignments.
+
+## Current step — Category and Item tables
+
+- Owner requested both tables and migration, then explicitly approved case-
+  insensitive SKU/category-name uniqueness and non-negative Decimal(18,3) reorder.
+- Added Prisma models/User relations and applied reviewed additive migration
+  `20261130000100_categories_and_items`, including expression unique indexes,
+  non-blank/value CHECKs, and restrictive FKs. Regenerated Prisma Client.
+- Added explicit `pnpm test:db:catalog` rollback-only checks for insert/update
+  duplicates, exact decimal/zero/negative/NaN/overflow, foreign keys/restricted
+  deletion, archive/restore identity, and SKU uniqueness while archived.
+- All catalog DB checks, 51 existing tests, lint, and production build/TypeScript
+  passed. Prisma schema diff reports no differences; SQL-only semantics are also
+  directly checked by database tests.
+- No existing tables/data reset or modified; synthetic test users/categories/items
+  rolled back and absence verified. No optional stretch features introduced.
+- Database-foundation exit criteria met. Catalog feature is not complete: manager
+  APIs/UI, input validation, immutable item events/notes, and workflow tests remain.
+- Next smallest task: category manager create/list/edit; design ItemEvent before
+  enabling item mutations so required audit history is never skipped.

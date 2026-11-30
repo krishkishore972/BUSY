@@ -450,3 +450,39 @@ Removed an extra closing delimiter while extending the database test before
 running verification. No production bug was discovered by the final test runs.
 Authenticated browser selection/create/remove/reload and concurrent HTTP requests
 remain unverified; picker options remain unpaginated as a documented scale limit.
+
+## Create Category and Item tables
+
+### Prompts, in order
+
+> create both category and items table and migrate to db
+
+After clarification of undecided uniqueness/precision:
+
+> > SKU: case-insensitive unique—ABC-001 and abc-001 cannot be separate items.
+>
+> done
+>
+> > Category name: case-insensitive unique—avoid duplicate “Electronics” categories.
+>
+> done
+>
+> > Reorder level: non-negative Decimal(18,3), supporting fractional quantities without floating-point errors. No unit-conversion features.
+>
+> done
+
+### What you got
+
+Added Category/Item Prisma models and applied an additive database migration with
+case-insensitive expression unique indexes, exact decimal reorder threshold,
+non-blank/non-negative checks, archive field, and restrictive creator/category FKs.
+Regenerated the client. Added rollback-only catalog database tests and documentation.
+Database tests, 51 existing tests, lint, build/TypeScript, and schema diff passed.
+Synthetic rows rolled back and absence checked. No UI/API/audit/optional features.
+
+### What you corrected
+
+Included an explicit rejection of PostgreSQL numeric NaN in the non-negative
+CHECK, rather than assuming >= 0 alone excludes it. SQL-only indexes/CHECKs are
+documented separately from Prisma field declarations; no misleading @unique
+case-insensitivity claim. No failed catalog test run or owner correction.

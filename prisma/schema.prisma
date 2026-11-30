@@ -32,6 +32,8 @@ model User {
   createdLocations    Location[]           @relation("LocationCreator")
   locationAssignments LocationAssignment[] @relation("AssignedStaff")
   assignmentsMade     LocationAssignment[] @relation("AssignmentManager")
+  createdCategories   Category[]           @relation("CategoryCreator")
+  createdItems        Item[]               @relation("ItemCreator")
 
   @@map("user")
 }
@@ -113,4 +115,42 @@ model LocationAssignment {
   @@index([locationId])
   @@index([assignedById])
   @@map("location_assignment")
+}
+
+model Category {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  // Case-insensitive unique name and non-blank CHECK are defined in migration SQL.
+  name        String
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  createdBy User   @relation("CategoryCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  items     Item[]
+
+  @@index([createdById])
+  @@map("category")
+}
+
+model Item {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  // Case-insensitive unique SKU and value CHECKs are defined in migration SQL.
+  sku           String
+  name          String
+  description   String
+  unitOfMeasure String
+  reorderLevel  Decimal   @db.Decimal(18, 3)
+  categoryId    String    @db.Uuid
+  archivedAt    DateTime? @db.Timestamptz(3)
+  createdById   String    @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy User     @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([categoryId])
+  @@index([createdById])
+  @@index([archivedAt])
+  @@map("item")
 }

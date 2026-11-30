@@ -57,6 +57,12 @@ changes. Preserve the assignment text.
   See `docs/locations.md` for tested behavior and remaining browser checks.
 - `pnpm test:db:locations` explicitly runs a live database constraint test using
   synthetic records and transaction rollback; it is not part of default `pnpm test`.
+- Category and Item are migrated in `20261130000100_categories_and_items`.
+  Preserve SQL-only lower(name)/lower(sku) unique indexes and value CHECKs.
+  ReorderLevel is non-negative Decimal(18,3); Item has no persisted on-hand balance.
+  IDs/creator/category references are UUID; descriptions are non-null text, units
+  non-blank text, and archivedAt is nullable. CRUD APIs/UI and item auditing remain
+  pending. `pnpm test:db:catalog` is an explicit rollback-only database suite.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
   provisioning aliases reuse it. Protect location reads and every Server Action,
   not only navigation. Never accept location creator identity from form input.

@@ -124,3 +124,12 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Why:** The owner approved manager-only many-to-many assignment management. Ordered user-row locks stabilize actor/target roles while the write occurs; PK errors remain the duplicate safety net.
 - **Behavior:** STAFF may be inactive but assignment never enables the account. Unassign is idempotent and can clean up a legacy link after role promotion; assigning new links still requires STAFF.
 - **Trade-offs:** Assignment rows are paged but picker options load all minimal-field staff/locations for this small-distributor slice. No bulk UI, transfer policy, or stock-operation authorization is implied. Browser/concurrency checks remain pending despite isolated and rollback-only DB coverage.
+
+## Decision 16 — Catalog uniqueness and exact reorder thresholds
+
+- **Chose:** Owner-approved case-insensitive unique Item SKU and Category name, plus non-negative Item reorderLevel stored as Decimal(18,3).
+- **Rejected:** Case-sensitive duplicate identifiers/categories, floating-point reorder thresholds, or optional unit conversion work.
+- **Implementation:** SQL unique indexes on lower(sku)/lower(name) preserve display case without requiring citext. SQL CHECKs reject blank required labels, negative reorder values, and numeric NaN. Creator/category FKs restrict deletion.
+- **Trade-offs:** Functional uniqueness is not a Prisma `@unique` field; use IDs for findUnique and explicitly case-insensitive lookup for business keys. Preserve SQL-only indexes/CHECKs in future migrations; normal Prisma diffs are not comprehensive verification for these objects.
+- **Scope:** Required non-null description (empty text permitted), non-blank unit text, and nullable archive timestamp. No persisted balance, timeline, stock ledger, CRUD UI/API, or unit conversion. Future services must normalize input, enforce manager permissions, and audit item changes.
+- **Evidence:** Migration applied, client regenerated, rollback-only PostgreSQL tests passed, 51 existing tests/lint/build passed, and no Prisma schema difference reported. No persistent demo data.

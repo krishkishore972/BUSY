@@ -1,5 +1,21 @@
 # Architecture
 
+## Catalog database foundation
+
+Category and Item are implemented in PostgreSQL/Prisma through
+`20261130000100_categories_and_items`. Each references its creating User, and
+Item references Category with restrictive deletion. SQL lower-expression unique
+indexes enforce case-insensitive category-name/SKU uniqueness without extensions.
+They and value CHECKs must be preserved in migration SQL, since Prisma model
+syntax/diff does not fully express them.
+
+Item stores description, non-blank unit label, Decimal(18,3) non-negative reorder
+threshold, and nullable archivedAt—not an editable stock balance. No conversion
+system was added. Manager-only catalog operations and immutable item audit events
+are not implemented yet; add audit support before exposing item editing.
+`pnpm test:db:catalog` explicitly verifies constraints using synthetic records
+inside a transaction that is deliberately rolled back.
+
 Answer each of these, in your own words, once the system has taken real shape.
 
 - What are the moving pieces, and how do they talk to each other?
