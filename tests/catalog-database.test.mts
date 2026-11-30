@@ -6,6 +6,10 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.ts";
 import type { Prisma } from "../generated/prisma/client.ts";
+import { changeCategory } from "../lib/categories/change-category.ts";
+import { submitCategory } from "../lib/categories/submit-category.ts";
+import { CategoryError } from "../lib/categories/errors.ts";
+import { readPage } from "../lib/pagination.ts";
 
 async function expectFailure(
   tx: Prisma.TransactionClient,
@@ -22,6 +26,21 @@ async function expectFailure(
   }
 }
 
+async function expectCategoryFailure(
+  tx: Prisma.TransactionClient,
+  operation: () => Promise<unknown>,
+  code: CategoryError["code"],
+) {
+  await tx.$executeRawUnsafe("SAVEPOINT category_service_check");
+  try {
+    await assert.rejects(operation, (error: unknown) =>
+      error instanceof CategoryError && error.code === code);
+  } finally {
+    await tx.$executeRawUnsafe("ROLLBACK TO SAVEPOINT category_service_check");
+    await tx.$executeRawUnsafe("RELEASE SAVEPOINT category_service_check");
+  }
+}
+
 test("category/item uniqueness, exact decimals, FKs, archive retention, and value checks (rollback only)", async () => {
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL must be configured.");
   const prisma = new PrismaClient({
@@ -29,22 +48,47 @@ test("category/item uniqueness, exact decimals, FKs, archive retention, and valu
   });
   const marker = randomUUID();
   const email = `catalog-${marker}@example.invalid`;
+  const otherEmail = `catalog-editor-${marker}@example.invalid`;
   const rollback = new Error("Intentional catalog test rollback");
   const categoryIds: string[] = [];
   const itemIds: string[] = [];
   try {
     try {
       await prisma.$transaction(async (tx) => {
+        const scoped = {
+          $transaction: async (work: (client: Prisma.TransactionClient) => Promise<unknown>) => work(tx),
+        } as unknown as PrismaClient;
         const manager = await tx.user.create({
           data: { name: "Catalog rollback test", email, role: "MANAGER" },
         });
-        const category = await tx.category.create({
-          data: { name: `Electronics-${marker}`, createdById: manager.id },
+        const editor = await tx.user.create({
+          data: { name: "Catalog editor test", email: otherEmail, role: "MANAGER" },
         });
+        const categoryForm = new FormData();
+        categoryForm.set("name", ` Electronics-${marker} `);
+        categoryForm.set("createdById", editor.id);
+        const created = await submitCategory("create", categoryForm, {
+          getActor: async () => manager,
+          change: (actorId, input, id) => changeCategory(scoped, actorId, input, id),
+        });
+        assert.equal(created.success, true);
+        const category = await tx.category.findFirstOrThrow({
+          where: { name: `Electronics-${marker}` },
+        });
+        assert.equal(category.createdById, manager.id);
         const otherCategory = await tx.category.create({
           data: { name: `Other-${marker}`, createdById: manager.id },
         });
         categoryIds.push(category.id, otherCategory.id);
+        const page = await readPage(1, {
+          count: () => tx.category.count({ where: { createdById: manager.id } }),
+          findPage: (skip, take) => tx.category.findMany({
+            where: { createdById: manager.id }, skip, take,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          }),
+        });
+        assert.equal(page.total, 2);
+        assert.deepEqual(page.rows.map((row) => row.id), [otherCategory.id, category.id]);
         assert.ok(category.createdAt instanceof Date);
         await expectFailure(tx, () => tx.category.create({
           data: { name: category.name.toUpperCase(), createdById: manager.id },
@@ -105,6 +149,35 @@ test("category/item uniqueness, exact decimals, FKs, archive retention, and valu
         await expectFailure(tx, () => tx.category.delete({ where: { id: category.id } }), "P2003");
         await expectFailure(tx, () => tx.user.delete({ where: { id: manager.id } }), "P2003");
 
+        const renameForm = new FormData();
+        renameForm.set("name", ` Accessories-${marker} `);
+        renameForm.set("categoryId", category.id);
+        renameForm.set("createdById", editor.id);
+        const renamed = await submitCategory("edit", renameForm, {
+          getActor: async () => editor,
+          change: (actorId, input, id) => changeCategory(scoped, actorId, input, id),
+        });
+        assert.equal(renamed.success, true);
+        assert.equal(renamed.values.name, `Accessories-${marker}`);
+        const saved = await tx.category.findUniqueOrThrow({ where: { id: category.id } });
+        assert.equal(saved.createdById, manager.id);
+        assert.equal(saved.name, `Accessories-${marker}`);
+        assert.equal((await tx.item.findUniqueOrThrow({ where: { id: item.id } })).categoryId, category.id);
+        const caseOnly = await changeCategory(scoped, editor.id, { name: saved.name.toUpperCase() }, category.id);
+        assert.equal(caseOnly.id, category.id);
+        await expectCategoryFailure(tx, () =>
+          changeCategory(scoped, manager.id, { name: saved.name.toLowerCase() }), "DUPLICATE");
+        await expectCategoryFailure(tx, () =>
+          changeCategory(scoped, manager.id, { name: saved.name.toLowerCase() }, otherCategory.id), "DUPLICATE");
+        await expectCategoryFailure(tx, () =>
+          changeCategory(scoped, manager.id, { name: "Missing category" }, randomUUID()), "NOT_FOUND");
+        await tx.user.update({ where: { id: editor.id }, data: { role: "STAFF" } });
+        await expectCategoryFailure(tx, () =>
+          changeCategory(scoped, editor.id, { name: "Forbidden edit" }, category.id), "FORBIDDEN");
+        await tx.user.update({ where: { id: editor.id }, data: { role: "MANAGER", isActive: false } });
+        await expectCategoryFailure(tx, () =>
+          changeCategory(scoped, editor.id, { name: "Forbidden create" }), "FORBIDDEN");
+
         await tx.item.update({ where: { id: item.id }, data: { archivedAt: new Date() } });
         assert.ok((await tx.item.findUniqueOrThrow({ where: { id: item.id } })).archivedAt);
         await expectFailure(tx, () => tx.item.create({
@@ -126,7 +199,7 @@ test("category/item uniqueness, exact decimals, FKs, archive retention, and valu
     } catch (error) {
       if (error !== rollback) throw error;
     }
-    assert.equal(await prisma.user.count({ where: { email } }), 0);
+    assert.equal(await prisma.user.count({ where: { email: { in: [email, otherEmail] } } }), 0);
     assert.equal(await prisma.category.count({ where: { id: { in: categoryIds } } }), 0);
     assert.equal(await prisma.item.count({ where: { id: { in: itemIds } } }), 0);
   } finally {

@@ -1,5 +1,24 @@
 # Architecture
 
+## Manager category management
+
+```text
+Manager home -> /manager/categories (Suspense)
+  -> guarded repeatable-read count + ordered page of 20
+  -> shared shadcn create/edit forms + useActionState
+  -> fixed create/edit Server Actions -> current actor + Zod
+  -> changeCategory transaction -> manager row lock + current permission check
+     -> create: name + session-derived createdById
+     -> edit: name only, preserving ID/creator/item references
+  -> safe form state + revalidatePath
+```
+
+Case-insensitive conflicts come from the existing SQL unique index and become
+name-field errors. No self-HTTP requests or new schema migration are needed.
+Generic pagination is now `lib/pagination.ts` with compatibility aliases for old
+location callers. Categories/locations/assignments retain existing behavior.
+See `docs/categories.md` for verified tests and browser/concurrency limits.
+
 ## Catalog database foundation
 
 Category and Item are implemented in PostgreSQL/Prisma through
@@ -11,8 +30,8 @@ syntax/diff does not fully express them.
 
 Item stores description, non-blank unit label, Decimal(18,3) non-negative reorder
 threshold, and nullable archivedAt—not an editable stock balance. No conversion
-system was added. Manager-only catalog operations and immutable item audit events
-are not implemented yet; add audit support before exposing item editing.
+system was added. Category create/list/edit is implemented; item mutations and
+immutable item audit events are not. Add audit support before exposing item editing.
 `pnpm test:db:catalog` explicitly verifies constraints using synthetic records
 inside a transaction that is deliberately rolled back.
 

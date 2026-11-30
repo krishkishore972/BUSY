@@ -230,14 +230,22 @@ non-negative Decimal(18,3) reorder levels. Migration
 - SQL lower(...) does not trim input; future server validation must consistently
   trim names/SKUs. Display casing is preserved. No unapproved location-name change.
 - No stored onHand/quantity, unit conversion, item timeline, movement, or low-stock
-  tables were introduced. No item/category write API/UI exists yet, so manager
-  authorization and immutable audit writes must be added before those workflows.
+  tables were introduced. Category create/list/edit now uses active-manager
+  checks and preserves creator identity; item write APIs/UI and immutable audit
+  writes remain pending before item mutation workflows.
 
 Verification passed: `pnpm test:db:catalog` (rollback-only uniqueness inserts/
 updates, decimals/zero/negative/NaN/overflow, FKs/deletion restrictions, archive/
 restore identity and reserved SKU); 51 existing tests; lint; build/TypeScript;
 live Prisma schema diff. All synthetic users/categories/items rolled back and
 absence was checked. These tests verify database foundation, not full feature/UI.
+
+Category management subsequently added no schema changes. The manager-only
+transaction service trims/validates names up to 100 characters and maps database
+case-insensitive unique violations to field errors. Editing changes name only,
+preserving category ID, original creator, and linked Item categoryId values.
+The extended rollback-only catalog test verifies those service/persistence paths;
+authenticated browser creation/editing and list refresh remain unverified.
 
 ### StockMovement — one immutable row per business operation
 

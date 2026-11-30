@@ -8,4 +8,4 @@ export const createLocationSchema = z.strictObject({
 
 export type CreateLocationInput = z.infer<typeof createLocationSchema>;
 
-export const locationPageSchema = z.coerce.number().int().min(1).max(1_000_000).catch(1);
+export { pageNumberSchema as locationPageSchema } from "../pagination.ts";

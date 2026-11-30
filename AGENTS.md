@@ -61,8 +61,12 @@ changes. Preserve the assignment text.
   Preserve SQL-only lower(name)/lower(sku) unique indexes and value CHECKs.
   ReorderLevel is non-negative Decimal(18,3); Item has no persisted on-hand balance.
   IDs/creator/category references are UUID; descriptions are non-null text, units
-  non-blank text, and archivedAt is nullable. CRUD APIs/UI and item auditing remain
-  pending. `pnpm test:db:catalog` is an explicit rollback-only database suite.
+  non-blank text, and archivedAt is nullable. Category create/list/edit UI is at
+  `/manager/categories` with manager-only Server Actions, server-derived creator,
+  and friendly case-insensitive conflicts. Item CRUD/auditing remain pending.
+  `pnpm test:db:catalog` is an explicit rollback-only database suite.
+- Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
+  exports are compatibility aliases. Preserve consistent server-side page reads.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
   provisioning aliases reuse it. Protect location reads and every Server Action,
   not only navigation. Never accept location creator identity from form input.

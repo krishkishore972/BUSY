@@ -268,3 +268,23 @@ Answer each of these, in your own words.
   APIs/UI, input validation, immutable item events/notes, and workflow tests remain.
 - Next smallest task: category manager create/list/edit; design ItemEvent before
   enabling item mutations so required audit history is never skipped.
+
+## Current step — category management
+
+- Owner approved category list/create/edit with shadcn/Zod/Server Actions,
+  manager checks, session-derived creator, duplicate errors, and tests.
+- Documented acceptance criteria before implementation in `docs/categories.md`.
+- Added `/manager/categories`, home link, reusable create/edit form, guarded data
+  query, transaction service, safe state/errors, and revalidation. No migration.
+- Extracted shared page-of-20 helper while retaining existing location aliases.
+- All 59 isolated tests, lint, and production build/TypeScript passed. The first
+  build exposed unknown parsed edit-ID typing; added explicit string narrowing.
+- Both catalog and location rollback-only PostgreSQL suites passed; category
+  checks include real creation/rename, duplicates, stale/unauthorized attempts,
+  retained original creator, and preserved item category references.
+- Anonymous production HTTP normal/invalid-page checks passed without exposing
+  category records/forms. Synthetic data rolled back; no existing data modified.
+- Authenticated browser create/edit/refresh/reload and concurrent HTTP load remain
+  manual checks. No category deletion or item operations.
+- Next: owner verifies category create/edit/reload, then design/implement immutable
+  ItemEvent before exposing item creation/edit/archive/restore.

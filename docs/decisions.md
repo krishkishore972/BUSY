@@ -133,3 +133,11 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Trade-offs:** Functional uniqueness is not a Prisma `@unique` field; use IDs for findUnique and explicitly case-insensitive lookup for business keys. Preserve SQL-only indexes/CHECKs in future migrations; normal Prisma diffs are not comprehensive verification for these objects.
 - **Scope:** Required non-null description (empty text permitted), non-blank unit text, and nullable archive timestamp. No persisted balance, timeline, stock ledger, CRUD UI/API, or unit conversion. Future services must normalize input, enforce manager permissions, and audit item changes.
 - **Evidence:** Migration applied, client regenerated, rollback-only PostgreSQL tests passed, 51 existing tests/lint/build passed, and no Prisma schema difference reported. No persistent demo data.
+
+## Decision 17 — Category manager create/edit forms and shared pagination
+
+- **Chose:** `/manager/categories` with paged server reads, a create form, per-row expandable edit forms, shared Zod input, fixed create/edit Server Actions, and transaction-level active-manager checks.
+- **Rejected:** User-supplied creator identity, client-only permission checks, duplicate-name prechecks as the sole guard, or editing category IDs/creator to implement renaming.
+- **Why:** The owner approved category management. SQL uniqueness handles races; updates change only name so existing item references and original creator remain intact.
+- **Implementation:** Shared `lib/pagination.ts` extracted from existing location helper, keeping aliases for compatibility. Shadcn form controls/useActionState match established conventions. Duplicate errors are field-specific; missing rows/other failures are safe messages.
+- **Limits:** No category deletion/audit, item mutation, optimistic edit-conflict detection, or extra features. Authenticated browser create/edit/refresh remains unverified; isolated tests and rollback-only PostgreSQL checks passed.

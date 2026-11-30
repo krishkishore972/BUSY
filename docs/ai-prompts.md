@@ -486,3 +486,33 @@ Included an explicit rejection of PostgreSQL numeric NaN in the non-negative
 CHECK, rather than assuming >= 0 alone excludes it. SQL-only indexes/CHECKs are
 documented separately from Prisma field declarations; no misleading @unique
 case-insensitivity claim. No failed catalog test run or owner correction.
+
+## Build manager category management
+
+### Prompt
+
+> > A Categories page listing existing categories.
+> > Create and edit forms using shadcn, Zod, and Server Actions.
+> > Server-side active-manager checks.
+> > createdById derived from the session.
+> > Helpful case-insensitive duplicate-name errors.
+> > Tests for permissions, validation, and persistence.
+>
+> build
+
+### What you got
+
+Added `/manager/categories`, manager navigation, paged list, shadcn create/edit
+forms, Server Actions, shared Zod/state helpers, active-manager transaction checks,
+session-derived creator, retained edit identity, and safe duplicate/missing errors.
+Extracted shared pagination while retaining compatibility exports. All 59 tests,
+both rollback-only database suites, lint, and build passed. Anonymous production
+HTTP checks passed. No migration or persistent test data; authenticated browser
+create/edit/list-refresh checks remain pending.
+
+### What you corrected
+
+The first build failed TypeScript because a union of schema parse results left
+categoryId typed unknown. Added an explicit string narrowing, then build/TypeScript
+passed. Default tests/database tests had already passed runtime behavior; did not
+treat those as a replacement for type-checking or browser verification.
