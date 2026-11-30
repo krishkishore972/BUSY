@@ -80,3 +80,62 @@ history. Decimal snapshots are canonical strings; category changes store IDs.
 No-op saves produce no events. The new `test:db:items` suite verifies audit failure
 rolls back item changes. Staff notes and arbitrary direct Item SQL auto-audit are
 not implemented. See `docs/items.md` for the current slice and verification gaps.
+
+## Staff notes — scope and acceptance criteria
+
+- Owner reports stock workflows verified with both roles. This is owner evidence,
+  not an assistant-run authenticated browser test.
+- Active STAFF and MANAGER users may append plain-text notes to any existing item,
+  including archived items. Location assignment governs stock changes, not notes.
+- Trim surrounding whitespace; require 1–2,000 characters. Preserve internal line
+  breaks and render as escaped text, never HTML.
+- Derive actor and timestamp server-side. Recheck current role/status under user
+  lock and lock item before insertion, using actor -> item order.
+- Insert only a NOTE ItemEvent; do not change Item fields, timestamps or stock.
+  Existing database triggers forbid editing/deleting/truncating notes for everyone.
+- Use the event UUID as an opaque submission identity: same note ID, author, item
+  and normalized text returns the existing note. Reuse with changed payload/author,
+  or collision with a different event kind, conflicts. No extra table/migration.
+- Failed submissions preserve note/key. Success clears the note and rotates the
+  key. Bound known rolled-back conflict retries; do not blindly retry network errors.
+- Both roles see the same paged item audit timeline on `/stock/[id]`. Manager
+  detail reuses that timeline and note form. Stock history stays separate; each
+  timeline has its own page query parameter. Revalidate both item views on success.
+- No note edit/delete routes or controls. Useful field/pending/error/success states;
+  show permanent-note warning before submission and author/time afterward.
+
+Files: shared schema/state/service/submission/query helpers under lib, shared
+timeline/note-form components, stock note Server Action and stock/manager detail
+queries/pages. Extend isolated and rollback-only item-history DB tests, then run
+test/lint/build and access checks. No real accounts or retained test notes.
+
+## Staff notes — implemented and verified
+
+- `lib/items/add-note.ts` validates input, locks/rechecks active actor, locks the
+  item and inserts an immutable NOTE with server time/actor. No location assignment
+  is required, because this does not mutate stock. Archived items accept notes.
+- Event ID doubles as the note request identity; no migration was introduced.
+  Exact repeats return the existing note, conflicting author/text/item/kind fails.
+  P2002/P2034 retries are bounded to three attempts; uncertain failures retain keys.
+- Shared `readItemTimeline` and `ItemTimeline` display changes and notes together,
+  with author/current display name, UTC timestamp, plain text and stable oldest-
+  first ordering. `historyPage` on stock detail is separate from movement `page`;
+  pagination links preserve the other list's position. Latest-events links expose
+  new entries when the current page is not the last.
+- Shared shadcn note form on stock detail for both roles and manager item detail.
+  Permanent-note warning, pending state, field feedback and status focus handling.
+  Success clears text and revalidates both pages. No edit/delete controls or APIs.
+- All 85 default tests passed, including eight note schema/submission/query/retry
+  tests. Expanded `test:db:item-history` passed real staff/manager inserts, forged
+  author exclusion, stored multiline text, repeat/conflict behavior, missing item,
+  inactive rejection, archived notes, unchanged Item fields/timestamps, note
+  UPDATE/DELETE rejection through Prisma/raw SQL and shared timeline pagination.
+- Prior `test:db:items` suite also passed after the shared timeline extraction.
+  Lint and production build/TypeScript passed. Anonymous stock/manager detail/
+  timeline pagination HTTP checks redirect without notes, data or forms.
+- All synthetic records rolled back and absence verified. Existing user data and
+  inventory were not changed. No migration, deployment or commit.
+- Owner previously verified stock workflows with both roles; authenticated note
+  add -> reload -> view from other role is still a manual verification step.
+  Concurrent note submissions were not separately load-tested; sequential repeat
+  protection and bounded retry behavior were tested.

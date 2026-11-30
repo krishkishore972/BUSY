@@ -77,7 +77,12 @@ changes. Preserve the assignment text.
   triggers, and restrictive actor/item FKs. Run `pnpm test:db:item-history` explicitly.
   The table does not automatically audit arbitrary Item writes; the item service
   writes events atomically. All future import/mutation paths must follow this rule.
-  Staff notes are pending. `pnpm test:db:items` explicitly checks lifecycle/history
+  Staff/manager notes are implemented with `lib/items/add-note.ts`, shared note
+  form and timeline on `/stock/[id]` and manager item detail. Notes are allowed on
+  archived items and do not require location assignment. Session-derived author,
+  server timestamp, nonblank max-2,000 text; never rewrite/delete notes. Event UUID
+  doubles as the idempotency key; preserve it on failures. No new migration.
+  `pnpm test:db:items` explicitly checks lifecycle/history
   and audit-failure rollback using synthetic records in a rollback-only transaction.
   See `docs/items.md` for normalization, archive/no-op policy and browser gaps.
 - Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
@@ -98,18 +103,20 @@ changes. Preserve the assignment text.
 - `pnpm test:db:stock` applies all migrations and commits synthetic fixtures in a
   unique temporary schema, runs real concurrent transactions, then removes only
   that schema. It does NOT migrate/edit public tables. Other DB suites remain
-  rollback-only. Authenticated stock browser verification remains pending.
+  rollback-only. Owner reports stock workflows verified for both roles; assistant
+  has not run authenticated browser tests. Note browser verification remains pending.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
   provisioning aliases reuse it. Protect location reads and every Server Action,
   not only navigation. Never accept location creator identity from form input.
 - Assignment writes lock actor/target user rows in stable ID order and recheck
   roles/status inside a transaction. assignedById comes from the manager session.
   Inactive STAFF links do not reactivate accounts; legacy links can be removed
-  even after promotion. Movement authorization is still future work.
+  even after promotion. Movement authorization is enforced by the shared ledger service.
 - Better Auth login/logout and a protected home page are implemented; see
   `docs/authentication.md` for verification and pending live-database checks.
-  Session creation and protected page reads check active status. Inventory role
-  enforcement for inventory is not implemented. Public registration stays disabled.
+  Session creation and protected page reads check active status. Item/category/
+  location/assignment mutations require managers; stock writes enforce role and
+  location permissions. Notes require an active staff/manager. Public registration stays disabled.
   Active managers can create STAFF through `POST /api/staff`.
   Staff creation also has a manager-only `/staff/new` page linked from home;
   Server Actions and the JSON endpoint must share permission policy and recheck

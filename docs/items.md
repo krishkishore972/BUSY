@@ -80,8 +80,9 @@ policy. Existing unaudited Items are not backfilled. No stock-movement archive
 enforcement can be claimed before the ledger/movement service exists.
 
 This completes the requested item-management implementation and database checks,
-not all assignment discovery/history requirements. Staff access/notes, ledger,
-stock filters/sorting/search, CSV and alerts remain separate work. No migration,
+not all assignment discovery/history requirements. Stock ledger and staff notes
+were implemented in subsequent slices; stock filters/sorting/search, CSV and alerts
+remain separate work. No migration,
 deployment, production settings changes, retained demo data, or commit was made.
 
 ## Reported create failure — investigation

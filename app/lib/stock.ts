@@ -6,6 +6,7 @@ import { readPage } from "@/lib/pagination";
 import { itemIdSchema } from "@/lib/validations/items";
 import { unitsToQuantity } from "@/lib/validations/stock";
 import { readStockBalances } from "@/lib/stock/balances";
+import { readItemTimeline } from "@/lib/items/read-timeline";
 
 export async function getStockItems(page: unknown, archived: boolean) {
   await requireActiveUser();
@@ -19,7 +20,7 @@ export async function getStockItems(page: unknown, archived: boolean) {
   }), { isolationLevel: "RepeatableRead" });
 }
 
-export async function getStockItem(id: string, requestedPage: unknown) {
+export async function getStockItem(id: string, requestedPage: unknown, requestedAuditPage?: unknown) {
   const actor = await requireActiveUser();
   if (!itemIdSchema.safeParse(id).success) notFound();
   const data = await prisma.$transaction(async (tx) => {
@@ -48,7 +49,8 @@ export async function getStockItem(id: string, requestedPage: unknown) {
         },
       }),
     });
-    return { item, positions, choices, history: {
+    const audit = await readItemTimeline(tx, id, requestedAuditPage);
+    return { item, positions, choices, audit, history: {
       ...history, rows: history.rows.map((row) => ({ ...row, quantity: row.quantity.toString() })),
     } };
   }, { isolationLevel: "RepeatableRead" });

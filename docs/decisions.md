@@ -212,3 +212,21 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Operational boundary:** Do not silently migrate potentially production-connected
   tables. The migration is prepared, client generated and isolated tests pass;
   owner target confirmation is required before the application database migration.
+
+## Decision 22 — Notes as immutable events shared across both role views
+
+- **Chose:** Append NOTE ItemEvents for active staff and managers on any existing
+  item, including archived items; reuse the same timeline renderer and query in
+  stock and manager detail. Notes are plain text, trimmed, 1–2,000 characters.
+- **Rejected:** Editable standalone notes, client-supplied authors/timestamps,
+  making staff enter manager-only pages, and restricting notes by stock assignment.
+- **Why:** The assignment places notes in the same permanent timeline as field
+  changes. Notes document an item rather than change stock, so location assignment
+  is not needed. Archived items still benefit from explanatory notes.
+- **Retries:** Existing event UUID is an opaque request key. Compare note kind,
+  author, item and normalized text on replay; conflict rather than rewrite.
+  This prevents retry duplicates without an additional table or migration.
+- **Verification:** 85 isolated tests, expanded rollback-only history suite,
+  existing item suite, lint/build and anonymous access checks passed. Authenticated
+  note add/reload/cross-role viewing is still pending; owner stock-workflow
+  verification was reported separately. No real data changed or deployment made.

@@ -4,12 +4,16 @@ import { Suspense } from "react";
 import { getStockItem } from "@/app/lib/stock";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MovementForm } from "../movement-form";
+import { ItemTimeline } from "@/components/items/item-timeline";
+import { ItemNoteForm } from "@/components/items/note-form";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[] }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[]; historyPage?: string | string[] }> };
 async function StockItemContent({ params, searchParams }: Props) {
   const { id } = await params;
   const query = await searchParams;
-  const { item, positions, choices, history, isManager } = await getStockItem(id, Array.isArray(query.page) ? undefined : query.page);
+  const { item, positions, choices, history, audit, isManager } = await getStockItem(id,
+    Array.isArray(query.page) ? undefined : query.page,
+    Array.isArray(query.historyPage) ? undefined : query.historyPage);
   return <section className="mx-auto max-w-6xl space-y-6 p-6 sm:p-10">
     <Link className="underline" href="/stock">Back to stock</Link>
     <h1 className="break-words text-3xl font-semibold">{item.name}</h1>
@@ -37,11 +41,22 @@ async function StockItemContent({ params, searchParams }: Props) {
         {movement.reason && <p className="whitespace-pre-wrap text-sm">Reason: {movement.reason}</p>}
       </li>)}</ol>
       <nav aria-label="Movement history pagination" className="mt-4 flex justify-between gap-3">
-        {history.page > 1 && <Link className="underline" href={`?page=${history.page - 1}`}>Previous</Link>}
+        {history.page > 1 && <Link className="underline" href={`?page=${history.page - 1}&historyPage=${audit.page}`}>Previous</Link>}
         <span>Page {history.page} of {history.totalPages}</span>
-        {history.page < history.totalPages && <Link className="underline" href={`?page=${history.page + 1}`}>Next</Link>}
+        {history.page < history.totalPages && <Link className="underline" href={`?page=${history.page + 1}&historyPage=${audit.page}`}>Next</Link>}
       </nav>
     </CardContent></Card>
+    <Card>
+      <CardHeader><CardTitle>Item timeline and notes</CardTitle></CardHeader>
+      <CardContent className="space-y-6">
+        <ItemNoteForm key={item.id} itemId={item.id} noteId={randomUUID()} />
+        <ItemTimeline history={audit}
+          previousHref={`?page=${history.page}&historyPage=${audit.page - 1}`}
+          nextHref={`?page=${history.page}&historyPage=${audit.page + 1}`} />
+        {audit.page < audit.totalPages && <Link className="inline-block text-sm underline"
+          href={`?page=${history.page}&historyPage=${audit.totalPages}`}>View latest item events</Link>}
+      </CardContent>
+    </Card>
   </section>;
 }
 export default function StockItemPage(props: Props) {

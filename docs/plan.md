@@ -1,5 +1,21 @@
 # Plan
 
+## Current step — staff notes and shared item timeline
+
+- Owner reports stock workflows verified with both roles and requested notes.
+- Documented behavior/acceptance in `docs/item-history.md` before implementation.
+  Added note schema/state/submission/service/action and shared timeline/form;
+  integrated stock and manager detail with separate audit/movement pagination.
+- Active staff/managers can add permanent notes, including to archived items.
+  Server derives actor/time; event UUID prevents duplicate retries. No migration.
+- All 85 isolated tests, expanded rollback-only item-history suite, prior item
+  lifecycle suite, lint/build/TypeScript and anonymous access HTTP checks passed.
+  Synthetic notes/users/items rolled back and absence checked; real data unchanged.
+- Implementation/database criteria met. Authenticated note submit -> reload ->
+  view as the other role remains an owner/browser check, not claimed complete.
+  No deployment or commit. Next: verify notes, then implement server-side item
+  search/filter/sort requirements as the next separate slice.
+
 ## Stock-detail pg warning fix
 
 - Reported pg's concurrent client.query deprecation surfaced at the Suspense

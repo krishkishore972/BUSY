@@ -4,6 +4,7 @@ import { requireManagerUser } from "./session";
 import { readPage } from "@/lib/pagination";
 import { itemIdSchema } from "@/lib/validations/items";
 import { notFound } from "next/navigation";
+import { readItemTimeline } from "@/lib/items/read-timeline";
 
 export async function getManagerItems(requestedPage: unknown, status: unknown) {
   await requireManagerUser();
@@ -30,13 +31,7 @@ export async function getManagerItem(id: string, requestedPage: unknown) {
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.item.findUnique({ where: { id } });
     if (!item) return null;
-    const history = await readPage(requestedPage, {
-      count: () => tx.itemEvent.count({ where: { itemId: id } }),
-      findPage: (skip, take) => tx.itemEvent.findMany({
-        where: { itemId: id }, skip, take, orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        include: { actor: { select: { name: true } } },
-      }),
-    });
+    const history = await readItemTimeline(tx, id, requestedPage);
     return { item: { ...item, reorderLevel: item.reorderLevel.toString() }, history };
   }, { isolationLevel: "RepeatableRead" });
   if (!result) notFound();

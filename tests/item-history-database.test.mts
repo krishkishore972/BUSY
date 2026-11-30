@@ -5,6 +5,9 @@ import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma } from "../generated/prisma/client.ts";
+import { addItemNote, ItemNoteError } from "../lib/items/add-note.ts";
+import { submitItemNote } from "../lib/items/submit-note.ts";
+import { readItemTimeline } from "../lib/items/read-timeline.ts";
 
 async function expectFailure(tx: Prisma.TransactionClient, operation: () => Promise<unknown>) {
   await tx.$executeRawUnsafe("SAVEPOINT history_check");
@@ -121,8 +124,79 @@ test("all item event kinds, payload checks, FKs, and append-only database protec
         `;
         assert.deepEqual(triggers.map((row) => row.tgname).sort(),
           ["item_event_reject_changes", "item_event_reject_truncate"]);
+
+        const scoped = {
+          $transaction: async (work: (client: Prisma.TransactionClient) => Promise<unknown>) => {
+            await tx.$executeRawUnsafe("SAVEPOINT note_service");
+            try {
+              const result = await work(tx);
+              await tx.$executeRawUnsafe("RELEASE SAVEPOINT note_service");
+              return result;
+            } catch (error) {
+              await tx.$executeRawUnsafe("ROLLBACK TO SAVEPOINT note_service");
+              await tx.$executeRawUnsafe("RELEASE SAVEPOINT note_service");
+              throw error;
+            }
+          },
+        } as unknown as PrismaClient;
+        const noteId = randomUUID();
+        const noteInput = { itemId: item.id, noteId, noteText: " Check packaging.\nKeep dry. " };
+        const noteForm = new FormData();
+        for (const [key, value] of Object.entries(noteInput)) noteForm.set(key, value);
+        noteForm.set("actorId", manager.id);
+        noteForm.set("kind", "CREATED");
+        const submitted = await submitItemNote(noteForm, {
+          getActor: async () => staff,
+          addNote: (actorId, values) => addItemNote(scoped, actorId, values),
+          nextNoteId: randomUUID,
+        });
+        assert.equal(submitted.message, "Note added permanently.");
+        assert.equal(submitted.savedItemId, item.id);
+        const stored = await tx.itemEvent.findUniqueOrThrow({ where: { id: noteId } });
+        assert.equal(stored.actorId, staff.id);
+        assert.equal(stored.kind, "NOTE");
+        assert.equal(stored.noteText, "Check packaging.\nKeep dry.");
+        assert.equal(stored.oldValue, null);
+        assert.equal(stored.newValue, null);
+        assert.equal(stored.fieldName, null);
+        assert.equal((await tx.item.findUniqueOrThrow({ where: { id: item.id } })).updatedAt.toISOString(), item.updatedAt.toISOString());
+        assert.equal((await addItemNote(scoped, staff.id, noteInput)).replayed, true);
+        assert.equal(await tx.itemEvent.count({ where: { itemId: item.id } }), 6);
+        const expectNoteError = (work: () => Promise<unknown>, code: ItemNoteError["code"]) =>
+          assert.rejects(work, (error: unknown) => error instanceof ItemNoteError && error.code === code);
+        await expectNoteError(() => addItemNote(scoped, manager.id, noteInput), "CONFLICT");
+        await expectNoteError(() => addItemNote(scoped, staff.id, { ...noteInput, noteText: "Different" }), "CONFLICT");
+        await expectNoteError(() => addItemNote(scoped, staff.id, { ...noteInput, noteId: created.id }), "CONFLICT");
+        await expectNoteError(() => addItemNote(scoped, staff.id, { ...noteInput, noteId: randomUUID(), itemId: randomUUID() }), "NOT_FOUND");
+        await tx.user.update({ where: { id: staff.id }, data: { isActive: false } });
+        await expectNoteError(() => addItemNote(scoped, staff.id, noteInput), "AUTH");
+        await tx.user.update({ where: { id: staff.id }, data: { isActive: true } });
+        await addItemNote(scoped, manager.id, { ...noteInput, noteId: randomUUID(), noteText: "Manager follow-up." });
+        await tx.item.update({ where: { id: item.id }, data: { archivedAt: new Date() } });
+        const beforeArchiveNote = await tx.item.findUniqueOrThrow({ where: { id: item.id } });
+        const archivedNote = await addItemNote(scoped, staff.id, { ...noteInput, noteId: randomUUID(), noteText: "Archived item inspected." });
+        assert.deepEqual(await tx.item.findUniqueOrThrow({ where: { id: item.id } }), beforeArchiveNote);
+        await expectFailure(tx, () => tx.itemEvent.update({ where: { id: archivedNote.id }, data: { noteText: "Rewrite" } }));
+        await expectFailure(tx, () => tx.itemEvent.delete({ where: { id: archivedNote.id } }));
+        await expectFailure(tx, () => tx.$executeRaw`UPDATE "item_event" SET "noteText" = 'Rewrite' WHERE "id" = ${noteId}::uuid`);
+        await expectFailure(tx, () => tx.$executeRaw`DELETE FROM "item_event" WHERE "id" = ${noteId}::uuid`);
+        await tx.itemEvent.createMany({ data: Array.from({ length: 21 }, (_, index) => ({
+          itemId: item.id, actorId: staff.id, kind: "NOTE" as const, noteText: `Pagination fixture ${index}`,
+        })) });
+        const pageOne = await readItemTimeline(tx, item.id, 1);
+        const pageTwo = await readItemTimeline(tx, item.id, 2);
+        const fullHistory = await tx.itemEvent.findMany({
+          where: { itemId: item.id }, orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        });
+        assert.equal(pageOne.total, 29);
+        assert.equal(pageOne.rows.length, 20);
+        assert.equal(pageTwo.rows.length, 9);
+        assert.deepEqual([...pageOne.rows, ...pageTwo.rows].map((event) => event.id), fullHistory.map((event) => event.id));
+        assert.equal(pageOne.rows.find((event) => event.id === noteId)?.actor.name
+          ?? pageTwo.rows.find((event) => event.id === noteId)?.actor.name, staff.name);
+        assert.equal((await readItemTimeline(tx, randomUUID(), 1)).total, 0);
         throw rollback;
-      }, { timeout: 60_000 });
+      }, { timeout: 90_000 });
     } catch (error) {
       if (error !== rollback) throw error;
     }

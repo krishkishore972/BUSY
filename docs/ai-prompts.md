@@ -711,3 +711,30 @@ Suspense or hiding warnings. Added a regression rejecting overlapping queries an
 checking exact signed balances. All 77 tests, lint, build/TypeScript and the
 isolated-schema stock DB/concurrency suite passed. No migration/data edits.
 Authenticated browser confirmation remains pending.
+
+## Add staff notes to the shared item timeline
+
+### Prompt
+
+> > Verify stock workflows with both roles.
+>
+> verified
+>
+> > Add staff notes to finish the item timeline.
+>
+> continue with this
+
+### Result
+
+Documented note behavior before coding. Added shared note validation/state/service/
+submission and Server Action, permanent-note form, and extracted shared timeline
+query/renderer for staff stock detail and manager item detail. Notes preserve
+author/time server-side, work on archived items and use event UUID for duplicate
+retry protection. No migration, mutable note table, edit/delete API or stock change.
+
+All 85 default tests, expanded rollback-only item-history tests, prior item lifecycle
+tests, lint, production build/TypeScript and anonymous detail/timeline HTTP checks
+passed. Synthetic rows rolled back and absence checked. Owner reports stock
+workflows verified; authenticated note submit/reload/cross-role checks remain
+pending. No deployment or commit, and no application-code verification failure in
+this slice. Existing database triggers continue to enforce note immutability.

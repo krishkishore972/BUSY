@@ -4,6 +4,9 @@ import { getItemCategories, getManagerItem } from "@/app/lib/items";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemForm } from "../item-form";
 import { LifecycleForm } from "../lifecycle-form";
+import { randomUUID } from "node:crypto";
+import { ItemTimeline } from "@/components/items/item-timeline";
+import { ItemNoteForm } from "@/components/items/note-form";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[] }> };
 async function ItemContent({ params, searchParams }: Props) {
@@ -28,28 +31,12 @@ async function ItemContent({ params, searchParams }: Props) {
           }} /></CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Item audit timeline</CardTitle><p>{history.total} events · oldest first</p></CardHeader>
-          <CardContent>
-            {!history.rows.length && <p>No recorded audit events for this existing item.</p>}
-            <ol className="divide-y">
-              {history.rows.map((event) => (
-                <li key={event.id} className="space-y-2 py-3 text-sm">
-                  <p className="font-medium">{event.kind.replaceAll("_", " ")}{event.fieldName ? ` · ${event.fieldName}` : ""}</p>
-                  <p>{event.actor.name} · <time dateTime={event.createdAt.toISOString()}>{event.createdAt.toISOString()} (UTC)</time></p>
-                  {event.kind === "NOTE" ? <p className="whitespace-pre-wrap">{event.noteText}</p> : (
-                    <dl className="space-y-1 break-words">
-                      {event.kind !== "CREATED" && <><dt>Old value</dt><dd className="whitespace-pre-wrap font-mono">{JSON.stringify(event.oldValue)}</dd></>}
-                      <dt>New value</dt><dd className="whitespace-pre-wrap font-mono">{JSON.stringify(event.newValue, null, 2)}</dd>
-                    </dl>
-                  )}
-                </li>
-              ))}
-            </ol>
-            <nav aria-label="History pagination" className="mt-4 flex justify-between gap-3 text-sm">
-              {history.page > 1 && <Link className="underline" href={`?page=${history.page - 1}`}>Previous events</Link>}
-              <span>Page {history.page} of {history.totalPages}</span>
-              {history.page < history.totalPages && <Link className="underline" href={`?page=${history.page + 1}`}>Next events</Link>}
-            </nav>
+          <CardHeader><CardTitle>Item audit timeline</CardTitle></CardHeader>
+          <CardContent className="space-y-6">
+            <ItemNoteForm key={item.id} itemId={item.id} noteId={randomUUID()} />
+            <ItemTimeline history={history} previousHref={`?page=${history.page - 1}`} nextHref={`?page=${history.page + 1}`} />
+            {history.page < history.totalPages && <Link className="inline-block text-sm underline"
+              href={`?page=${history.totalPages}`}>View latest item events</Link>}
           </CardContent>
         </Card>
       </div>

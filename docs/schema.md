@@ -372,7 +372,14 @@ changes/events atomically. CREATED snapshots all six editable fields; changes
 record one row per modified field. Decimal history uses canonical strings and
 category history stores IDs only. Existing unaudited items are not backfilled.
 No automatic database audit trigger covers arbitrary Item writes; future imports
-and mutation routes must share this policy. Staff notes remain pending.
+and mutation routes must share this policy. Staff/manager note submission is now
+implemented using the existing NOTE event shape, without a migration.
+
+Note request identity uses the supplied validated event UUID: the service checks
+kind/author/item/normalized text on replay and never updates an existing row.
+Actor/time are server-derived, text is trimmed and limited to 2,000 characters,
+archived notes are permitted, and location assignment is not required for notes.
+Both detail views use the shared paginated timeline query and render plain text.
 
 ### LowStockEpisode — dismissal belongs to a low-stock episode
 

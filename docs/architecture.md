@@ -1,5 +1,26 @@
 # Architecture
 
+## Staff/manager notes in the shared item timeline
+
+Both `/stock/[id]` (active users) and `/manager/items/[id]` (managers) render the
+same ItemTimeline and ItemNoteForm. The existing NOTE ItemEvent is the only note
+storage; no editable standalone note table or new migration is needed.
+
+```text
+Note form -> Server Action -> current session + shared Zod
+  -> addItemNote transaction: actor lock/status/role -> request replay check
+     -> item lock/existence -> insert NOTE with server actor/time -> commit
+  -> revalidate stock and manager item pages -> shared paginated timeline
+```
+
+Event UUID is the durable submission key, checked against kind/author/item/text.
+Only successful submissions rotate it; known conflict retries are bounded.
+Notes are plain text, 1–2,000 characters, permitted on active/archived items without
+location assignment because they do not change stock. Existing database triggers
+reject rewrites/deletion, including manager actions. Read queries reuse the guarded
+transaction and sequential query pattern. Stock movement and audit history have
+independent pagination parameters. See `docs/item-history.md` for tests/browser gaps.
+
 ## Append-only stock ledger — implemented and migrated
 
 ```text
@@ -34,8 +55,9 @@ P2034/P2002 conflicts. Database triggers forbid UPDATE/DELETE/TRUNCATE.
 Migration `20261201000100_stock_ledger` was tested in isolated schemas, then applied
 to the app/public database after explicit owner approval. Read-only metadata checks
 verified CHECKs/FKs/unique index/enabled triggers; schema diff is clean.
-Real concurrency tests passed; active-user
-browser workflow/deployment remain pending. See `docs/stock-ledger.md` for the
+Real concurrency tests passed; the owner reports stock workflows verified with
+both roles. Assistant-run authenticated browser checks/deployment remain pending.
+See `docs/stock-ledger.md` for the
 deployment gate, administrative/direct-insert limits, and excluded features.
 
 ## Manager item lifecycle and atomic history
@@ -70,8 +92,8 @@ roles have no exception; database owners/migration access can still alter schema
 
 No auto-audit trigger was added to Item. The manager item service now constructs
 trusted creation/field/archive/restore events inside the same transaction as the
-Item mutation. Notes will insert events rather than editable standalone notes.
-Ordered reads use `(itemId, createdAt, id)`. Staff note submission remains pending.
+Item mutation. Notes now insert events rather than editable standalone notes.
+Ordered reads use `(itemId, createdAt, id)`. Staff/manager note submission is implemented.
 The explicit history DB test verifies SQL-only protections, not just Prisma model
 shape; see `docs/item-history.md`.
 
