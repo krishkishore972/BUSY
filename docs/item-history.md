@@ -71,3 +71,12 @@ Do not modify existing items/users or retain test records.
   derivation, API authorization, note submission, and timeline UI remain pending.
   SQL shape validation cannot prove supplied snapshots match the actual old/new
   Item values; the future service must construct them from database state.
+
+## Follow-up — item lifecycle integration
+
+`lib/items/change-item.ts` now constructs creation, per-field and archive/restore
+events atomically with manager item mutations. Detail pages display paginated
+history. Decimal snapshots are canonical strings; category changes store IDs.
+No-op saves produce no events. The new `test:db:items` suite verifies audit failure
+rolls back item changes. Staff notes and arbitrary direct Item SQL auto-audit are
+not implemented. See `docs/items.md` for the current slice and verification gaps.

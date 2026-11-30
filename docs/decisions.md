@@ -150,3 +150,21 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Payload:** Created snapshots are objects; field changes have allowed fields and distinct JSON values; lifecycle uses archivedAt JSON-null/string pairs; notes are non-blank. SQL NULL and JSON null have distinct meanings.
 - **Limits:** An owner/superuser can alter schema protections. Shape checks do not prove the actual previous Item value or timestamp format. Future server services must derive actor/snapshots and write Item/events atomically; no auto-audit UI/API is implemented here.
 - **Evidence:** Migration applied, client regenerated, live rollback-only tests passed inserts/malformed values/FKs/Prisma and raw rewrite rejection/TRUNCATE and trigger presence. Existing 59 tests, prior DB suites, lint, build, and migration checks passed; no test data retained.
+
+## Decision 19 — Shared item mutation service with atomic audit writes
+
+- **Chose:** Manager-only item lifecycle service with actor/item locks, shared Zod,
+  exact decimal strings, and item/history writes in a single transaction.
+- **Rejected:** Writing audit rows after committing changes, browser-supplied old
+  values/actor, decimal conversion through Number, item deletion, and auto-audit
+  triggers that would need hidden session/actor state.
+- **Why:** History must exist from the first item write; reusable service policy
+  supports later CSV. Locking obtains current previous values under concurrent
+  edits. SQL unique SKU index handles conflicts including archived items.
+- **Policy:** Stale edits are last-write-wins, archived fields remain editable,
+  unchanged edits/repeated archive/restore are no-ops. Category audit values store
+  IDs rather than guessing historic display names. Snapshots use decimal strings.
+- **Verification:** 67 isolated tests and rollback-only database lifecycle/failure
+  tests passed, with injected audit errors verifying rollback of item writes.
+  Authenticated browser/concurrent HTTP tests remain pending. Future direct
+  Prisma/SQL writers must not bypass this service; no database auto-audit is claimed.

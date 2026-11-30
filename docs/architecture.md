@@ -1,5 +1,27 @@
 # Architecture
 
+## Manager item lifecycle and atomic history
+
+```text
+Home -> /manager/items -> status-filtered page + category picker
+  -> /manager/items/[id] -> edit/lifecycle forms + paginated audit timeline
+  -> Server Action -> current session + shared Zod -> changeItem
+     -> transaction: lock/recheck active manager -> validate category
+     -> create Item + CREATED snapshot
+        or lock Item -> compare/update fields + FIELD_CHANGED rows
+        or update archivedAt + ARCHIVED/RESTORED event
+     -> commit all / rollback all -> revalidate list and detail
+```
+
+All previous values are read from the locked row, not submitted by the browser.
+No-op edits/lifecycle retries do not create events. Exact decimals are normalized
+strings; category history stores IDs. Archive preserves history and global SKU
+uniqueness. Writes serialize per item, but stale forms are last-write-wins.
+Manager-only queries use repeatable-read paged counts/rows. Timeline ordering is
+`createdAt, id`; service timestamps are generated after acquiring item locks.
+Actor labels are current user names. No Item SQL auto-audit trigger exists, so
+future write paths must reuse the policy. See `docs/items.md` for tests and limits.
+
 ## Immutable item-history database foundation
 
 `ItemEvent` links Item and actor User, with kind/timestamp and old/new JSONB values
@@ -8,10 +30,10 @@ and blocks UPDATE/DELETE/TRUNCATE with database triggers. Restrictive FKs preven
 history disappearing through item/user deletion or ID cascades. Application manager
 roles have no exception; database owners/migration access can still alter schema.
 
-No auto-audit trigger was added to Item. The next item service must construct
+No auto-audit trigger was added to Item. The manager item service now constructs
 trusted creation/field/archive/restore events inside the same transaction as the
 Item mutation. Notes will insert events rather than editable standalone notes.
-Ordered reads use `(itemId, createdAt, id)`. UI/API/actor enforcement is pending.
+Ordered reads use `(itemId, createdAt, id)`. Staff note submission remains pending.
 The explicit history DB test verifies SQL-only protections, not just Prisma model
 shape; see `docs/item-history.md`.
 
@@ -45,9 +67,9 @@ syntax/diff does not fully express them.
 
 Item stores description, non-blank unit label, Decimal(18,3) non-negative reorder
 threshold, and nullable archivedAt—not an editable stock balance. No conversion
-system was added. Category create/list/edit and the ItemEvent table are implemented;
-item mutation workflows and automatic audit-writing are not. Integrate item changes
-and audit events atomically before exposing item editing.
+system was added. Category management, ItemEvent, and manager item lifecycle with
+atomic audit-writing are implemented. Arbitrary direct Item SQL/Prisma writes
+outside the service do not auto-audit; future writers must use the shared policy.
 `pnpm test:db:catalog` explicitly verifies constraints using synthetic records
 inside a transaction that is deliberately rolled back.
 

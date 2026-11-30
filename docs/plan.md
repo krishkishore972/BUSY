@@ -1,5 +1,33 @@
 # Plan
 
+## Item creation failure investigation
+
+- Owner reported generic save feedback despite HTTP 200. Re-ran rollback-only
+  item suite successfully; this does not establish the browser action succeeds.
+- Added blank-category regression and sanitized server diagnostics for unexpected
+  failures. Root cause remains unknown until the server classification is captured.
+  No migration, data edits, or production configuration changes.
+
+## Current step — manager item management
+
+- Owner requested create/edit of all item fields and archive/restore, with atomic
+  history. Documented scope/acceptance before implementation in `docs/items.md`.
+- Added manager-only list/status pagination, create/edit/category selection,
+  lifecycle controls and paginated item audit timeline. Shared server mutation
+  layer validates exact decimals, locks actor/item, and writes events atomically.
+- Repeated lifecycle actions and unchanged saves produce no duplicate events.
+  SKU conflicts include archived items. No migration or item deletion needed.
+- 67 isolated tests, new rollback-only item suite, existing history/catalog/location suites,
+  lint, production build/TypeScript and anonymous HTTP protection checks passed.
+  Synthetic records rolled back and absence checked.
+- Corrected Node strip-only constructor syntax and a Prisma test-double type error
+  caught by first verification runs. Recorded details in docs/ai-prompts.md.
+- Authenticated browser checks and concurrent HTTP load remain unverified. No
+  deployment or commit performed; no existing data or production settings changed.
+- Next smallest task: owner verifies create/edit/archive/restore/reload/timeline.
+  Then design the append-only stock ledger and resolve movement permission/
+  negative-stock rules before implementation; staff notes can be a separate slice.
+
 ## Current step — immutable ItemEvent foundation
 
 - Owner approved ItemEvent table for creation, field changes, archive/restore,

@@ -570,3 +570,51 @@ Used `IS TRUE` around the payload shape CHECK to prevent SQL NULL/unknown from
 accidentally satisfying incomplete payloads, and distinguished Prisma.DbNull from
 Prisma.JsonNull for lifecycle values. Explicit tests inspect enabled triggers and
 attempt raw writes because ordinary Prisma diffs do not cover those SQL semantics.
+
+## Build manager item lifecycle with atomic history
+
+### Prompt
+
+> > Build item management
+> > Create/edit items with SKU, name, description, unit, reorder level, and category.
+> > Archive/restore without deleting records.
+> > Write each item change and its history together in one transaction.
+>
+> build
+>
+> done, lets continue with
+
+### What you got
+
+Added manager-only item list/create/detail/edit/archive/restore and paginated
+audit timeline, shared schemas/form state/Server Actions, exact decimal handling,
+safe duplicate/category errors and atomic locked Item/Event service. Default tests
+(67), rollback-only item/history/catalog database suites, lint, production build/
+TypeScript, and anonymous HTTP checks passed. No migration, deployment, or retained
+test data. Authenticated browser behavior and concurrent HTTP load remain unverified.
+
+### What you corrected
+
+First tests failed because Node strip-only mode cannot handle a TypeScript
+constructor parameter property. Replaced it with a declared field and assignment.
+The first build also rejected the injected failing Prisma delegate's type;
+used an explicit unknown cast in the test double. Reran tests/build successfully.
+During review set service event timestamps after locks: PostgreSQL's default
+CURRENT_TIMESTAMP is transaction-start time and may predate a waited-on edit.
+
+## Investigate item creation's generic failure
+
+### Prompt
+
+Owner supplied GET/POST `/manager/items` HTTP 200 logs for createItemAction and a
+screenshot showing “Unable to save the item. Please try again.” The screenshot
+also shows the category placeholder instead of a selection.
+
+### Result and limits
+
+Re-ran the rollback-only item service test successfully. Added a regression that
+blank category returns a category field error, and server-side diagnostics with
+operation/stage/exception classification/Prisma code only. Raw error details and
+user data stay out of both logs and action state. HTTP 200 is not proof of a saved
+record. The reported browser failure remains unresolved pending its diagnostic
+line; did not invent a database or category root cause.

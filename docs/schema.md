@@ -231,8 +231,8 @@ non-negative Decimal(18,3) reorder levels. Migration
   trim names/SKUs. Display casing is preserved. No unapproved location-name change.
 - No stored onHand/quantity, unit conversion, item timeline, movement, or low-stock
   tables were introduced. Category create/list/edit now uses active-manager
-  checks and preserves creator identity; item write APIs/UI and immutable audit
-  writes remain pending before item mutation workflows.
+  checks and preserves creator identity; manager item lifecycle now writes
+  immutable audit events in the same transaction through `changeItem`.
 
 Verification passed: `pnpm test:db:catalog` (rollback-only uniqueness inserts/
 updates, decimals/zero/negative/NaN/overflow, FKs/deletion restrictions, archive/
@@ -328,9 +328,13 @@ RESTRICT. Indexes cover `(itemId, createdAt, id)` and actorId.
   Prisma and raw SQL, FK retention, note protection, ordering, and trigger presence.
   All synthetic records rolled back.
 
-This is a table foundation, not automatic audit coverage. No Item mutation/notes
-API or timeline UI is implemented yet. Future services must derive actor/old
-values from server/database state and write item changes/events atomically.
+Manager Item create/edit/archive/restore and timeline UI are now implemented.
+`changeItem` derives actor/old values from server/database state and writes item
+changes/events atomically. CREATED snapshots all six editable fields; changes
+record one row per modified field. Decimal history uses canonical strings and
+category history stores IDs only. Existing unaudited items are not backfilled.
+No automatic database audit trigger covers arbitrary Item writes; future imports
+and mutation routes must share this policy. Staff notes remain pending.
 
 ### LowStockEpisode — dismissal belongs to a low-stock episode
 

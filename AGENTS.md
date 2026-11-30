@@ -66,14 +66,20 @@ changes. Preserve the assignment text.
   IDs/creator/category references are UUID; descriptions are non-null text, units
   non-blank text, and archivedAt is nullable. Category create/list/edit UI is at
   `/manager/categories` with manager-only Server Actions, server-derived creator,
-  and friendly case-insensitive conflicts. Item CRUD/auditing remain pending.
+  and friendly case-insensitive conflicts. Manager item create/edit/archive/restore
+  is at `/manager/items`; detail pages show paginated audit history. Reuse
+  `lib/items/change-item.ts` for atomic item/event writes and locked permission/
+  previous-value checks. No item deletion or persisted on-hand quantity.
   `pnpm test:db:catalog` is an explicit rollback-only database suite.
 - ItemEvent is migrated in `20261130000200_immutable_item_events`; see
   `docs/item-history.md` for payload contracts and SQL-vs-JSON null rules.
   Preserve SQL-only payload CHECK, reject-mutation function, UPDATE/DELETE/TRUNCATE
   triggers, and restrictive actor/item FKs. Run `pnpm test:db:item-history` explicitly.
-  The table does not automatically audit Item writes; integrate events atomically
-  before exposing item mutations or notes.
+  The table does not automatically audit arbitrary Item writes; the item service
+  writes events atomically. All future import/mutation paths must follow this rule.
+  Staff notes are pending. `pnpm test:db:items` explicitly checks lifecycle/history
+  and audit-failure rollback using synthetic records in a rollback-only transaction.
+  See `docs/items.md` for normalization, archive/no-op policy and browser gaps.
 - Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
   exports are compatibility aliases. Preserve consistent server-side page reads.
 - Generic manager authorization lives in `lib/authorization.ts`; existing staff
