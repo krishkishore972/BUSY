@@ -1,5 +1,12 @@
 # Plan
 
+## Build fix — generate Prisma Client before Next.js
+
+- Owner reported a build failing to resolve the git-ignored generated client.
+- Updated `package.json` build script to run `prisma generate --config
+  prisma7.config.ts` before `next build`, preserving the existing generator output.
+- No import-path change, database migration, or data operation required.
+
 Answer each of these, in your own words.
 
 - How did you break the work into sessions?

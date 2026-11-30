@@ -26,6 +26,9 @@ changes. Preserve the assignment text.
   ESLint 9, and the App Router under `app/`.
 - Package manager: pnpm, pinned by `package.json`. Preserve `pnpm-lock.yaml`;
   do not introduce npm or Yarn lockfiles.
+- `pnpm build` generates Prisma Client using `prisma7.config.ts` before Next.js
+  compilation. Generated files are git-ignored; never assume a fresh checkout has
+  them. Build does not apply migrations or seed data.
 - UI: use the existing shadcn/ui `base-nova` setup (`components.json`) and
   `components/ui` primitives. Prefer shared Button/Input/Label/Card over custom
   equivalents. Logout behavior lives in `app/logout-form.tsx`.

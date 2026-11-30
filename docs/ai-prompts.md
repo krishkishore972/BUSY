@@ -1,5 +1,31 @@
 # AI prompts
 
+## Build command — missing generated Prisma Client
+
+### Prompt
+
+> update my build command > Build error occurred
+> Error: Turbopack build failed with 1 error:
+> ./app/lib/prisma.ts:3:1
+> Error: Module not found: Can't resolve '../../generated/prisma/client'
+>   1 | import "server-only";
+>   2 | import { PrismaPg } from "@prisma/adapter-pg";
+> > 3 | import { PrismaClient } from "../../generated/prisma/client";
+>     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>   4 |
+>   5 | const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+>   6 | const prisma =
+
+### What you got
+
+Updated build to generate the Prisma client with the existing nonstandard config
+filename before compiling Next.js. No database migration or data change.
+
+### What you corrected
+
+Previous build relied on locally generated files existing already; clean
+checkouts/deployments do not include that git-ignored directory.
+
 The prompts you actually used, in the order you used them, grouped by what you were trying to achieve. For each significant one: what you asked, what you got back, and what you had to correct.
 
 Include at least one prompt that produced something wrong, and what you did about it.
