@@ -15,6 +15,7 @@ async function ItemsContent({ searchParams }: { searchParams: SearchParams }) {
     <section className="mx-auto max-w-6xl space-y-6 p-6 sm:p-10">
       <Link href="/" className="underline">Back to home</Link>
       <h1 className="text-3xl font-semibold">Items</h1>
+      <Link href="/stock" className="inline-block underline">Search items, filter stock and sort the catalogue</Link>
       <nav aria-label="Item status" className="flex gap-4">
         {["active", "archived", "all"].map((status) => (
           <Link key={status} href={`/manager/items?status=${status}`}

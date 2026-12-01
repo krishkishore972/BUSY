@@ -1,30 +1,49 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getStockItems } from "@/app/lib/stock";
+import { ItemDiscoveryForm } from "@/components/items/discovery-form";
+import { itemDiscoveryHref } from "@/lib/validations/item-discovery";
 
-type Props = { searchParams: Promise<{ page?: string | string[]; archived?: string }> };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 async function StockContent({ searchParams }: Props) {
   const query = await searchParams;
-  const archived = query.archived === "true";
-  const result = await getStockItems(Array.isArray(query.page) ? undefined : query.page, archived);
-  return <section className="mx-auto max-w-4xl space-y-6 p-6 sm:p-10">
+  const { result, values, errors, categories, locations } = await getStockItems(query);
+  const selectedLocation = result?.filters.locationId
+    ? locations.find((location) => location.id === result.filters.locationId) : null;
+  return <section className="mx-auto max-w-6xl space-y-6 p-6 sm:p-10">
     <Link href="/" className="underline">Back to home</Link>
     <h1 className="text-3xl font-semibold">Stock and movements</h1>
-    <nav className="flex gap-4" aria-label="Stock item status">
-      <Link className="underline" href="/stock" aria-current={!archived ? "page" : undefined}>Active</Link>
-      <Link className="underline" href="/stock?archived=true" aria-current={archived ? "page" : undefined}>Archived history</Link>
-    </nav>
-    <p role="status">{result.total} {archived ? "archived" : "active"} items</p>
-    {!result.rows.length && <p>No items found.</p>}
-    <ul className="divide-y">{result.rows.map((item) => <li key={item.id} className="py-3">
-      <Link href={`/stock/${item.id}`} className="break-words font-medium underline">{item.name}</Link>
-      <p className="break-words text-sm">{item.sku} · {item.unitOfMeasure}</p>
-    </li>)}</ul>
-    <nav aria-label="Stock pagination" className="flex justify-between gap-3">
-      {result.page > 1 && <Link className="underline" href={`/stock?archived=${archived}&page=${result.page - 1}`}>Previous</Link>}
-      <span>Page {result.page} of {result.totalPages}</span>
-      {result.page < result.totalPages && <Link className="underline" href={`/stock?archived=${archived}&page=${result.page + 1}`}>Next</Link>}
-    </nav>
+    {errors && <p role="alert">Check the filters below. Results are not shown until invalid selections are corrected.</p>}
+    <ItemDiscoveryForm values={values} errors={errors} categories={categories} locations={locations} />
+    {result && <>
+      <p role="status">{result.total} matching {result.total === 1 ? "item" : "items"} · Stock scope: {selectedLocation?.name ?? "All locations"}</p>
+      {!result.rows.length ? <p>No items match these filters. Try another search or clear the filters.</p> : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Matching items with ledger-derived stock in the selected scope</caption>
+            <thead><tr className="border-b">
+              <th scope="col" className="p-3">Item / SKU</th><th scope="col" className="p-3">Category</th>
+              <th scope="col" className="p-3 text-right">On hand</th><th scope="col" className="p-3">Unit</th>
+              <th scope="col" className="p-3 text-right">Reorder level</th><th scope="col" className="p-3">Status</th>
+            </tr></thead>
+            <tbody>{result.rows.map((item) => <tr key={item.id} className="border-b">
+              <th scope="row" className="max-w-xs break-words p-3 font-normal">
+                <Link href={`/stock/${item.id}`} className="font-medium underline">{item.name}</Link>
+                <p className="text-muted-foreground">{item.sku}</p>
+              </th>
+              <td className="p-3">{item.categoryName}</td><td className="p-3 text-right font-mono">{item.onHand}</td>
+              <td className="p-3">{item.unitOfMeasure}</td><td className="p-3 text-right font-mono">{item.reorderLevel}</td>
+              <td className="p-3">{item.archivedAt ? "Archived" : "Active"}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      )}
+      <nav aria-label="Stock pagination" className="flex justify-between gap-3">
+        {result.page > 1 && <Link className="underline" href={itemDiscoveryHref(result.filters, result.page - 1)}>Previous</Link>}
+        <span>Page {result.page} of {result.totalPages}</span>
+        {result.page < result.totalPages && <Link className="underline" href={itemDiscoveryHref(result.filters, result.page + 1)}>Next</Link>}
+      </nav>
+    </>}
   </section>;
 }
 export default function StockPage(props: Props) {

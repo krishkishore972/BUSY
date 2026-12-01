@@ -7,17 +7,26 @@ import { itemIdSchema } from "@/lib/validations/items";
 import { unitsToQuantity } from "@/lib/validations/stock";
 import { readStockBalances } from "@/lib/stock/balances";
 import { readItemTimeline } from "@/lib/items/read-timeline";
+import { parseItemDiscoverySearch, type DiscoveryErrors } from "@/lib/validations/item-discovery";
+import { readItemDiscovery, DiscoveryFilterError } from "@/lib/items/discovery";
 
-export async function getStockItems(page: unknown, archived: boolean) {
+export async function getStockItems(search: Record<string, unknown>) {
   await requireActiveUser();
-  const where = { archivedAt: archived ? { not: null } : null };
-  return prisma.$transaction((tx) => readPage(page, {
-    count: () => tx.item.count({ where }),
-    findPage: (skip, take) => tx.item.findMany({
-      where, skip, take, orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true, sku: true, unitOfMeasure: true },
-    }),
-  }), { isolationLevel: "RepeatableRead" });
+  const { parsed, values } = parseItemDiscoverySearch(search);
+  return prisma.$transaction(async (tx) => {
+    const categories = await tx.category.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
+    const locations = await tx.location.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true } });
+    const base = { values, categories, locations };
+    if (!parsed.success) return { ...base, errors: parsed.error.flatten().fieldErrors as DiscoveryErrors, result: null };
+    try {
+      return { ...base, errors: null, result: await readItemDiscovery(tx, parsed.data) };
+    } catch (error) {
+      if (error instanceof DiscoveryFilterError) {
+        return { ...base, errors: { [error.field]: [error.message] } as DiscoveryErrors, result: null };
+      }
+      throw error;
+    }
+  }, { isolationLevel: "RepeatableRead", maxWait: 10_000, timeout: 30_000 });
 }
 
 export async function getStockItem(id: string, requestedPage: unknown, requestedAuditPage?: unknown) {

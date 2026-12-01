@@ -1,5 +1,21 @@
 # Plan
 
+## Current step — requirement 6 server-side item discovery
+
+- Owner requested implementation and explicitly chose location-specific stock/
+  sorting/low-stock semantics, including zero-stock items. Documented criteria
+  before coding in `docs/item-discovery.md`.
+- Expanded shared `/stock` with name/SKU search, category/location/status/low-stock
+  filters, name/on-hand/reorder sorting in both directions and bounded pages/counts.
+  All catalogue/ledger processing is in PostgreSQL; manager page links to this view.
+- 92 isolated tests, rollback-only discovery DB suite (twice), lint/build/TypeScript
+  and anonymous HTTP access checks passed. Exact scopes, literal characters,
+  numeric sorting, zero/equality, combinations and stable totals/pages verified.
+- No schema migration/dependency, retained fixtures, production settings change,
+  deployment or commit. Authenticated filter/pagination/back-forward checks remain
+  manual. Next: owner verifies discovery; then choose the next required slice
+  (global low-stock alerts, dashboard or CSV).
+
 ## Current step — staff notes and shared item timeline
 
 - Owner reports stock workflows verified with both roles and requested notes.

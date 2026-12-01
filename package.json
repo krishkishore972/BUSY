@@ -13,7 +13,8 @@
     "test:db:catalog": "tsx --test tests/catalog-database.test.mts",
     "test:db:item-history": "tsx --test tests/item-history-database.test.mts",
     "test:db:items": "tsx --test tests/item-management-database.test.mts",
-    "test:db:stock": "tsx --test tests/stock-database.test.mts"
+    "test:db:stock": "tsx --test tests/stock-database.test.mts",
+    "test:db:discovery": "tsx --test tests/item-discovery-database.test.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

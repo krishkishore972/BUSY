@@ -81,8 +81,8 @@ enforcement can be claimed before the ledger/movement service exists.
 
 This completes the requested item-management implementation and database checks,
 not all assignment discovery/history requirements. Stock ledger and staff notes
-were implemented in subsequent slices; stock filters/sorting/search, CSV and alerts
-remain separate work. No migration,
+were implemented in subsequent slices, followed by server-side stock filters/
+sorting/search (see `docs/item-discovery.md`). CSV and alerts remain separate work. No migration,
 deployment, production settings changes, retained demo data, or commit was made.
 
 ## Reported create failure — investigation

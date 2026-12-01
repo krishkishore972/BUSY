@@ -1,5 +1,22 @@
 # Schema
 
+## Item discovery reads — no schema migration
+
+Requirement 6 now queries the existing Item/Category/Location/StockMovement tables.
+CTEs filter catalogue candidates, UNION ALL local/outgoing/incoming contributions,
+sum exact numerics and left join missing balances as zero. No on-hand column,
+balance table or materialized stock source was added.
+
+Owner approved location-specific displayed stock/sort/reorder comparison when a
+location is selected, including never-stocked items; otherwise use global totals.
+This is separate from global low-stock alert semantics. Filter/reference validation
+and fixed SQL sort choices live in application code; count/rows use repeatable-read
+consistency and stable ID ties. Parameterized literal ILIKE over name/SKU requires
+no new extension. Existing item/movement indexes help candidate/ledger joins, but
+substring search and numeric aggregate sorting need measurement at larger scale.
+See `docs/item-discovery.md`; rollback-only DB tests passed without changing schema
+or retaining synthetic inventory.
+
 Answer each of these, in your own words.
 
 - Table by table: what columns and types does each one have?

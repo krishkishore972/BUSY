@@ -738,3 +738,34 @@ passed. Synthetic rows rolled back and absence checked. Owner reports stock
 workflows verified; authenticated note submit/reload/cross-role checks remain
 pending. No deployment or commit, and no application-code verification failure in
 this slice. Existing database triggers continue to enforce note immutability.
+
+## Implement requirement 6 item search, filtering and sorting
+
+### Prompt and clarification
+
+> > complete item search, filters, and sorting—requirement 6.
+>
+> implement
+
+Asked the owner whether selected location should scope displayed stock, stock
+sorting and <= reorder filter. Owner selected:
+
+> Location-specific (Recommended)
+
+The option explicitly included zero-stock items so shortages remain visible.
+
+### Result and verification
+
+Documented acceptance before coding. Added shared Zod/query/URL helpers, bound
+SQL candidate/ledger-sum CTEs, count/page service, GET filter form and server-rendered
+stock table. Search name/SKU, category/location/status/reorder filters, three sorts
+both directions, consistent match counts and stable pagination are implemented.
+No catalogue or ledger is downloaded for browser-side filtering.
+
+All 92 isolated tests, rollback-only discovery DB suite (two successful runs),
+lint, production build/TypeScript and anonymous catalogue access checks passed.
+Tests cover literal LIKE characters/injection input, exact global/location stocks,
+all movement effects, zeros/equality, stale selections, combined filters, numeric
+ordering and stable counts/pages. No migration/dependency/data changes, retained
+test rows, deployment or commit. Authenticated browser filtering remains pending.
+No failed verification run occurred in this slice.

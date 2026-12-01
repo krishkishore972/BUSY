@@ -230,3 +230,22 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
   existing item suite, lint/build and anonymous access checks passed. Authenticated
   note add/reload/cross-role viewing is still pending; owner stock-workflow
   verification was reported separately. No real data changed or deployment made.
+
+## Decision 23 — Location-scoped discovery with PostgreSQL numeric filtering
+
+- **Approved by owner:** Selected location scopes on-hand display, stock sorting
+  and <= reorder filter, with zero-stock items included. Without a location use
+  global totals. This does not change global low-stock alert requirements.
+- **Chose:** Shared active-user `/stock` view, URL-driven GET form and one reusable
+  parameterized CTE builder for count/page. Union ledger effects, left join zeros,
+  compare/sort numeric values before serializing exact strings.
+- **Rejected:** Browser filtering, mutable balances, source-only transfer sums,
+  sorting numeric text, treating wildcard search input as SQL, or arbitrary sorts.
+- **Why:** Every required search/filter/sort combination operates on full matching
+  data before paging; totals stay consistent in a repeatable-read transaction.
+  Preserving zero-stock catalogue items makes shortages visible at selected places.
+- **Trade-offs:** Literal substring ILIKE and recomputed aggregates may need indexes/
+  query optimization after measurement. Reference choices are unpaged; only the
+  current item page is sent. No schema/index migration without evidence of need.
+- **Evidence:** 92 tests, rollback-only discovery database checks, lint/build and
+  anonymous HTTP checks passed. Authenticated browser discovery remains pending.

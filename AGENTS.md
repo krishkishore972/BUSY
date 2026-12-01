@@ -87,6 +87,14 @@ changes. Preserve the assignment text.
   See `docs/items.md` for normalization, archive/no-op policy and browser gaps.
 - Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
   exports are compatibility aliases. Preserve consistent server-side page reads.
+- Requirement 6 item discovery is implemented on shared `/stock`, via guarded
+  `app/lib/stock.ts`, `lib/items/discovery.ts` and shared validation/URL helpers.
+  Search name/SKU literally; category/location/status/low-stock filters; numeric
+  on-hand/reorder and name sorting; consistent server-side counts/pages. Selected
+  location scopes displayed stock/sort/reorder comparison and includes zero-stock
+  items; no location means global totals. This owner-approved view scope is NOT
+  future global alert semantics. Preserve parameterized SQL and allowlisted sorts.
+  `pnpm test:db:discovery` is explicit and rollback-only. No migration was needed.
 - Stock ledger is implemented in `lib/stock/record-movement.ts` and `/stock`, with
   migration `20261201000100_stock_ledger` applied to the configured app/public
   database after explicit owner approval. Confirm future production migrations; see

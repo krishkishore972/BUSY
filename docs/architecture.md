@@ -1,5 +1,29 @@
 # Architecture
 
+## Shared server-side item discovery
+
+```text
+Active user -> /stock?query-and-filter-values
+  -> auth -> Zod -> repeatable-read transaction
+  -> minimal category/location choices -> validate selected references
+  -> PostgreSQL candidates + ledger contribution sums + left join zeros
+  -> low-stock filter -> count -> allowlisted sort + bounded page
+  -> exact numeric strings -> server-rendered table + stateful GET form
+```
+
+Location selection scopes on-hand, numeric stock sorting and <= reorder checks
+to that location; no selection means global stock. Zero/never-stocked items remain
+visible. This approved interpretation is a stock scope, not an item/location
+assignment filter. All active users may read it; stock write permissions remain
+unchanged. Category/location choices are reference data, not a downloaded catalogue.
+
+SQL values are bound, literal LIKE characters escaped, and sort expressions fixed.
+Name sorting uses LOWER(name) with ID tie-breaker; numeric sorting uses numeric
+columns before projection to text. Count and rows reuse one CTE builder/snapshot.
+Sequential queries avoid pg's single-connection overlap warning. Pagination URLs
+preserve all filters and applying filters resets page. Existing archived=true URLs
+still work. See `docs/item-discovery.md` for tests and scaling/browser limits.
+
 ## Staff/manager notes in the shared item timeline
 
 Both `/stock/[id]` (active users) and `/manager/items/[id]` (managers) render the

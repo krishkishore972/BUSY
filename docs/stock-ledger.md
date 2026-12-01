@@ -103,8 +103,9 @@ No app deployment or commit has been made.
 Read-only stock/history is available to all active users; only writes are limited
 by location assignment. Names and unit labels in history are current metadata,
 not historical snapshots; quantities do not undergo conversion when unit labels
-change. Full location/low-stock/search/sort discovery, CSV, dashboard and alerts
-remain out of scope. Position/picker location lists are unpaged for this small
+change. Location/low-stock/search/sort discovery was implemented in a subsequent
+slice (see `docs/item-discovery.md`); CSV, dashboard and alerts remain out of scope.
+Position/picker location lists are unpaged for this small
 distributor; counts and histories are paged. Large ledgers will need measured query
 optimization. No mutable balance source or cached totals were introduced.
 
