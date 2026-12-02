@@ -79,3 +79,86 @@ identity, separate units, empty periods, legend colours and accessible SVG.
 Authenticated desktop/mobile visual review remains pending; no existing browser
 session was available. Lint, production build/TypeScript and `git diff --check`
 passed. No deployment or commit.
+
+## Phase 3 — stock discovery and item detail
+
+Implemented:
+
+- Search/filter panel with all original GET fields and inline errors. Location
+  scope semantics and server-side discovery query are unchanged.
+- Stock results panel with count, selected site identity, exact aligned quantities,
+  active/archived badges, and at/below-reorder labels for active items in the
+  selected scope. Comparison uses scaled BigInt, not floating-point conversion.
+- Scrollable table, consistent pagination, useful no-match/loading/error states.
+  Export remains unfiltered with its scope explanation visible.
+- Item header/status, distinct location balances with UUIDs, ledger immutability
+  notice, movement entry card and explicit archived/no-location states.
+- Transfer entry groups both endpoint controls and explains the atomic effect.
+  Existing request-key, quantity, reason, permission and submission logic is intact.
+- Readable movement history entries show exact quantities, UTC timestamps,
+  recorders, site UUIDs, both transfer endpoints, and adjustment reasons.
+- Audit timeline/notes stay separate from stock history. Shared timeline styling
+  also benefits the manager detail page, retaining old/new payloads and escaped
+  permanent notes. Both history pagers preserve the other one's current page.
+
+Files: stock pages/form; discovery form; new StockTable, ItemStatus,
+LocationBalances, MovementHistory and PaginationNav components; shared timeline
+and PageHeader refinements. No query/service/schema changes.
+
+Acceptance checks: all filter inputs remain server-submitted; invalid filters do
+not silently broaden results; archived items do not show the movement form;
+staff/manager permissions still come from existing guards/services; no edit/delete
+controls for immutable records; no rounding; long text and tables have bounded
+containers.
+
+Verification: six new server-rendered tests cover exact large-decimal comparison,
+zero/equality/archive display, escaped item text, duplicate sites, transfer
+endpoints, signed adjustment quantities/reasons, UTC timestamps, independent
+pagination, escaped timeline notes and all discovery controls. Lint and production
+build/TypeScript passed. Authenticated desktop/mobile visual review and form
+interaction checks remain pending. No deployment or commit.
+
+Final regression run: `pnpm test` passed 128 logic tests plus 9 UI tests
+(137 total); lint and `git diff --check` passed.
+
+## Phase 4 — manager workspace
+
+Implemented:
+
+- Shared ManagementWorkspace/PageHeader and responsive list/form columns for
+  items, categories, locations, assignments and staff creation.
+- Item catalogue status tabs, active/archived badges, readable SKU/category rows,
+  import/stock actions, empty states and status-preserving pagination.
+- Category cards with keyboard-accessible inline edit disclosure; existing create
+  and edit actions/validation are unchanged.
+- Location cards with descriptions, full UUIDs to distinguish duplicate names,
+  UTC creation dates and consistent create-location panel.
+- Assignment cards with account status/role, staff email, site UUID and assigning
+  manager/date. Unassign remains a link-removal operation; users, sites and
+  history are retained. Existing staff/location form choices are unchanged.
+- Manager item detail with stock-history link, lifecycle badge, edit form and
+  separate audit/notes panel. Archive/restore text explains visibility and movement
+  consequences without adding a delete operation or changing the action flow.
+- Staff creation integrated into the workspace instead of a full-screen login-like
+  layout. An access checklist links to location assignments. Password handling and
+  server permission checks remain unchanged.
+- Shared retry/error presentation and loading panels; form spacing and headings
+  now follow the same hierarchy.
+
+Acceptance checks: manager guards and mutation services are preserved; create/
+edit forms retain their field names and inline feedback; item filter remains in
+pagination URLs; duplicate locations show distinct UUIDs; archive is reversible
+and retains history; staff passwords never enter returned state.
+
+Verification: four new server-rendered tests cover page hierarchy/actions,
+responsive columns, location identities/dates/escaped content, item lifecycle
+links and error/retry markup. Default suite passed 128 logic + 13 UI tests (141).
+Production build/TypeScript passed. Initial lint rejected children props in the
+test's createElement fixture; changed that fixture to invoke the pure server
+presentation components directly.
+The corrected fixture passed all four tests; lint and `git diff --check` then
+passed.
+
+Authenticated desktop/mobile review, category disclosure/form interaction,
+archive/restore, assignment and staff provisioning browser rechecks remain
+pending. No database changes, dependencies, deployment or commit.

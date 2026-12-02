@@ -2,6 +2,21 @@
 
 ## Shared workspace presentation
 
+Manager routes share server-rendered `ManagementWorkspace` and
+`ManagementColumns` presentation, `ManagerItemList`/`LocationList`, plus the
+existing PaginationNav. Client forms retain their Server Actions and typed
+returned state. A shared ManagementError renders retry feedback. These components
+do not fetch, authorize or mutate records; existing guarded reads/services remain
+authoritative. Staff provisioning is now laid out within the shared workspace.
+
+Stock presentation is decomposed into server-rendered StockTable, ItemStatus,
+LocationBalances, MovementHistory and shared PaginationNav components. These
+consume existing guarded reads; they do not fetch a full catalogue or mutate
+inventory. MovementForm retains the existing client/action boundary. Scoped
+low-stock display compares exact scaled BigInt values; alert state remains
+separate and global. Audit history shares the styled timeline across stock and
+manager detail pages.
+
 The root layout passes server-rendered route children through the guarded
 `InventoryNav` server component. It resolves the active identity and alert count,
 then renders a client `WorkspaceShell` for active-route highlighting, desktop

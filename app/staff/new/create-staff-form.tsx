@@ -29,16 +29,16 @@ export function CreateStaffForm() {
   }, [state]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h1 className="text-2xl font-semibold">Create staff account</h1></CardTitle>
+    <Card className="min-w-0 [--card-spacing:--spacing(5)]">
+      <CardHeader className="border-b">
+        <CardTitle><h2>Create staff account</h2></CardTitle>
         <CardDescription>
           Create a warehouse staff login. You will remain signed in as the manager.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form id="create-staff-form" ref={formRef} action={formAction} noValidate aria-busy={pending}>
-          <FieldGroup>
+          <FieldGroup className="gap-5">
             <Field data-invalid={!!state.errors?.name?.length} data-disabled={pending}>
               <FieldLabel htmlFor="staff-name">Full name</FieldLabel>
               <Input id="staff-name" name="name" defaultValue={state.values.name}

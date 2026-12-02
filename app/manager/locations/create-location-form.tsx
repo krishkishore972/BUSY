@@ -30,14 +30,14 @@ export function CreateLocationForm() {
   }, [state]);
 
   return (
-    <Card className="h-fit">
-      <CardHeader>
-        <CardTitle><h2 className="text-xl font-semibold">Create location</h2></CardTitle>
+    <Card className="min-w-0 [--card-spacing:--spacing(5)]">
+      <CardHeader className="border-b">
+        <CardTitle><h2>Create location</h2></CardTitle>
         <CardDescription>Add a warehouse, shop, or another place holding stock.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form id="create-location-form" ref={formRef} action={formAction} noValidate aria-busy={pending}>
-          <FieldGroup>
+          <FieldGroup className="gap-5">
             <Field data-invalid={!!state.errors?.name?.length} data-disabled={pending}>
               <FieldLabel htmlFor="location-name">Name</FieldLabel>
               <Input id="location-name" name="name" defaultValue={state.values.name}

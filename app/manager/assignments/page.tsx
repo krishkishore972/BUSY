@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AssignmentForm } from "./assignment-form";
 import { UnassignForm } from "./unassign-form";
+import { ManagementWorkspace, ManagementColumns } from "@/components/management/workspace";
+import { PaginationNav } from "@/components/pagination-nav";
+import { PageState } from "@/components/page-state";
+import { Users, ArrowRight, Plus } from "lucide-react";
 
 type SearchParams = Promise<{ page?: string | string[] }>;
 
@@ -15,32 +19,27 @@ async function AssignmentContent({ searchParams }: { searchParams: SearchParams 
   );
   const { rows, total, page, totalPages } = assignments;
   return (
-    <section className="mx-auto w-full max-w-6xl p-6 sm:p-10">
-      <Link href="/" className="text-sm underline underline-offset-4">Back to home</Link>
-      <header className="my-6">
-        <h1 className="text-3xl font-semibold">Staff assignments</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Manage staff responsibilities. Unassign removes only the link, not the user or location.
-        </p>
-      </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <Card>
+    <ManagementWorkspace title="Staff assignments" description="Connect staff to the locations where they can record stock movements."
+      actions={<Button variant="outline" nativeButton={false} render={<Link href="/staff/new" />}><Plus aria-hidden="true" />Create staff</Button>}>
+      <ManagementColumns>
+        <Card className="min-w-0 [--card-spacing:--spacing(5)]">
           <CardHeader>
             <CardTitle><h2>Existing assignments</h2></CardTitle>
             <p role="status" className="text-sm text-muted-foreground">{total} {total === 1 ? "assignment" : "assignments"}</p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             {rows.length === 0 ? (
-              <p className="py-6 text-sm text-muted-foreground">No staff assignments yet. Use the form to add one.</p>
+              <PageState title="No staff assignments yet" description="Choose a staff member and a location in the form to give them access." />
             ) : (
-              <ul className="divide-y" aria-label="Staff assignments">
+              <ul className="space-y-3" aria-label="Staff assignments">
                 {rows.map((row) => (
-                  <li key={`${row.userId}:${row.locationId}`} className="py-4 first:pt-0">
-                    <h3 className="break-words font-medium">{row.user.name} → {row.location.name}</h3>
+                  <li key={`${row.userId}:${row.locationId}`} className="rounded-lg border p-4">
+                    <h3 className="flex flex-wrap items-center gap-2 break-words font-medium"><Users size={16} className="shrink-0 text-primary" aria-hidden="true" />{row.user.name}<ArrowRight size={14} className="shrink-0 text-muted-foreground" aria-label="assigned to" />{row.location.name}</h3>
                     <p className="mt-1 break-words text-sm text-muted-foreground">{row.user.email}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {row.user.isActive ? "Active" : "Inactive"} account · {row.user.role} · Location {row.locationId.slice(-8)}
+                      <span className={`rounded-md px-2 py-0.5 ${row.user.isActive ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{row.user.isActive ? "Active" : "Inactive"} account</span> · {row.user.role}
                     </p>
+                    <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">Location ID: {row.locationId}</p>
                     <p className="mt-2 text-xs text-muted-foreground">
                       Assigned by {row.assignedBy.name} on{" "}
                       <time dateTime={row.assignedAt.toISOString()}>{row.assignedAt.toISOString().slice(0, 10)} (UTC)</time>
@@ -51,31 +50,21 @@ async function AssignmentContent({ searchParams }: { searchParams: SearchParams 
                 ))}
               </ul>
             )}
-            {totalPages > 1 && (
-              <nav aria-label="Assignment pagination" className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                {page > 1 ? (
-                  <Button variant="outline" nativeButton={false}
-                    render={<Link href={`/manager/assignments?page=${page - 1}`} />}>Previous</Button>
-                ) : <span />}
-                <span className="text-sm">Page {page} of {totalPages}</span>
-                {page < totalPages ? (
-                  <Button variant="outline" nativeButton={false}
-                    render={<Link href={`/manager/assignments?page=${page + 1}`} />}>Next</Button>
-                ) : <span />}
-              </nav>
-            )}
+            <PaginationNav label="Assignment pagination" page={page} totalPages={totalPages}
+              previousHref={`/manager/assignments?page=${page - 1}`} nextHref={`/manager/assignments?page=${page + 1}`} />
+            <p className="text-xs leading-relaxed text-muted-foreground">Unassign removes only the link. Accounts, locations and recorded history are preserved.</p>
           </CardContent>
         </Card>
         <AssignmentForm staff={staff} locations={locations} />
-      </div>
-    </section>
+      </ManagementColumns>
+    </ManagementWorkspace>
   );
 }
 
 export default function AssignmentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main>
-      <Suspense fallback={<p role="status" className="p-6">Loading staff assignments…</p>}>
+      <Suspense fallback={<div className="p-6"><PageState kind="loading" title="Loading staff assignments…" /></div>}>
         <AssignmentContent searchParams={searchParams} />
       </Suspense>
     </main>

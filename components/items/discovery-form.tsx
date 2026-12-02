@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { DiscoverySubmit } from "./discovery-submit";
 import type { DiscoveryErrors, DiscoveryValues } from "@/lib/validations/item-discovery";
+import { Search, SlidersHorizontal } from "lucide-react";
 
 export function ItemDiscoveryForm({ values, errors, categories, locations }: {
   values: DiscoveryValues; errors: DiscoveryErrors | null;
@@ -21,12 +22,16 @@ export function ItemDiscoveryForm({ values, errors, categories, locations }: {
       {errors?.[name] && <FieldError id={`discovery-${name}-error`}>{errors[name]?.[0]}</FieldError>}
     </Field>
   );
-  return <Form action="/stock" aria-label="Find items" key={JSON.stringify(values)} className="rounded-lg border p-4">
-    <FieldGroup className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  return <Form action="/stock" aria-label="Find items" key={JSON.stringify(values)} className="rounded-xl border bg-card p-5">
+    <div className="mb-5 flex items-center gap-2 text-sm font-semibold"><SlidersHorizontal size={16} aria-hidden="true" />Find inventory</div>
+    <FieldGroup className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Field data-invalid={!!errors?.q}>
         <FieldLabel htmlFor="discovery-q">Search name or SKU</FieldLabel>
-        <Input id="discovery-q" name="q" type="search" maxLength={200} defaultValue={values.q}
-          placeholder="Cable or CAB-001" aria-invalid={!!errors?.q} aria-describedby={errors?.q ? "discovery-q-error" : undefined} />
+        <div className="relative">
+          <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-2 left-2.5 text-muted-foreground" />
+          <Input id="discovery-q" name="q" type="search" maxLength={200} defaultValue={values.q} className="pl-8"
+            placeholder="Name or SKU…" aria-invalid={!!errors?.q} aria-describedby={errors?.q ? "discovery-q-error" : undefined} />
+        </div>
         {errors?.q && <FieldError id="discovery-q-error">{errors.q[0]}</FieldError>}
       </Field>
       {select("categoryId", "Category", [{ value: "", label: "All categories" },
@@ -43,12 +48,12 @@ export function ItemDiscoveryForm({ values, errors, categories, locations }: {
         { value: "name", label: "Name" }, { value: "onHand", label: "On-hand quantity" }, { value: "reorderLevel", label: "Reorder level" },
       ])}
       {select("direction", "Sort direction", [{ value: "asc", label: "Ascending" }, { value: "desc", label: "Descending" }])}
-      <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+      <div className="flex flex-wrap items-end gap-4 self-end">
         <DiscoverySubmit />
-        <Link href="/stock" className="text-sm underline">Clear filters</Link>
+        <Link href="/stock" className="rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">Clear filters</Link>
       </div>
     </FieldGroup>
-    <p className="mt-4 text-sm text-muted-foreground">
+    <p className="mt-5 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
       Selecting a location scopes stock, stock sorting and the reorder filter to that location.
       Zero-stock items are included. Without a location, quantities are totals across all locations.
     </p>

@@ -31,7 +31,7 @@ export function CategoryForm({ category }: { category?: { id: string; name: stri
   return (
     <Form ref={formRef} action={formAction} noValidate aria-busy={pending} aria-label={category ? `Edit ${category.name}` : "Create category"}>
       {category && <input type="hidden" name="categoryId" value={category.id} />}
-      <FieldGroup>
+      <FieldGroup className="gap-5">
         <Field data-invalid={!!state.errors?.name?.length} data-disabled={pending}>
           <FieldLabel htmlFor={`category-name-${id}`}>Category name</FieldLabel>
           <Input id={`category-name-${id}`} name="name" defaultValue={state.values.name}

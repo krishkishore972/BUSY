@@ -1,5 +1,31 @@
 # Plan
 
+## UI refresh — Phase 4 manager workspace
+
+- Added shared management header/columns; styled item catalogue/status navigation,
+  category create/edit, location list/create, staff-location assignments, manager
+  item detail/lifecycle and staff provisioning.
+- Standardised empty/loading/error/pagination presentation while preserving server
+  guards, field contracts, password handling and mutation services.
+- Four new rendering tests passed; default suite now passes 141 tests. Production
+  build/TypeScript passed. A test-fixture lint issue was corrected.
+- Authenticated responsive/form browser rechecks remain pending. No data/schema
+  changes, deployment or commit. See `docs/ui-refresh.md`.
+- Next after review: Phase 5 alerts, CSV and login presentation.
+
+## UI refresh — Phase 3 stock discovery/detail
+
+- Restyled filters/results with scoped stock labels, exact numeric alignment,
+  lifecycle badges, clearer CSV actions and reusable pagination.
+- Restyled item location balances, movement form, transfer endpoints and movement
+  history. Audit events/notes remain separate with explicit old/new payloads.
+- Preserved server-side query/authorization logic and request-key handling.
+  Six new rendering tests, lint and production build/TypeScript passed. Final
+  default suite: 137 tests passed (128 logic + 9 UI).
+- Signed-in desktop/mobile review and submission interactions remain pending.
+  No database changes, deployment or commit. See `docs/ui-refresh.md`.
+- Next after review: Phase 4 manager workspace.
+
 ## UI refresh — Phase 2 dashboard
 
 - Restyled dashboard cards, reporting metadata, unit-separated stock tables,

@@ -1,5 +1,27 @@
 # AI prompts
 
+## UI refresh — Phase 4 manager workspace
+
+Owner requested: “manager workspace styling. start implementing”.
+Added shared management presentation and restyled items/category/location/
+assignment pages, manager item detail, archive/restore controls and staff creation.
+Preserved all guards, Server Actions, field names, password handling and business
+services. Four rendering tests passed, along with 141 total default tests and the
+production build. First lint run flagged children props in the new createElement
+test fixture; changed the fixture to call pure server presentation components
+directly. Authenticated visual and form interaction rechecks remain pending.
+
+## UI refresh — Phase 3 stock discovery and detail
+
+Owner requested: “stock discovery and item detail styling. implement”.
+Restyled the filter/results workspace, scoped stock labels, status badges, item
+location balances, transfer form grouping, permanent movement history and audit
+timeline. Preserved existing reads, writes, permissions, request IDs and independent
+history pagination. Added six server-rendered tests covering exact decimal
+comparison, archive/zero display, duplicate sites, transfers, adjustment reasons,
+escaped notes, pagination and GET filter controls. Tests, lint and build passed.
+Authenticated visual and form interaction review remains pending.
+
 ## UI refresh — Phase 2 dashboard
 
 Owner requested: “Phase 2: dashboard styling. implement”.

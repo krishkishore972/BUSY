@@ -33,14 +33,14 @@ export function AssignmentForm({ staff, locations }: { staff: StaffOption[]; loc
   }, [state]);
 
   return (
-    <Card className="h-fit">
-      <CardHeader>
-        <CardTitle><h2 className="text-xl font-semibold">Assign staff</h2></CardTitle>
+    <Card className="min-w-0 [--card-spacing:--spacing(5)]">
+      <CardHeader className="border-b">
+        <CardTitle><h2>Assign staff</h2></CardTitle>
         <CardDescription>Choose a staff member and one of their responsible locations.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form id="assignment-form" ref={formRef} action={formAction} noValidate aria-busy={pending}>
-          <FieldGroup>
+          <FieldGroup className="gap-5">
             <Field data-invalid={!!state.errors?.userId?.length} data-disabled={pending || noOptions}>
               <FieldLabel htmlFor="assignment-staff">Staff member</FieldLabel>
               <NativeSelect id="assignment-staff" name="userId" className="w-full"

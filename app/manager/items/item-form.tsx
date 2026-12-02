@@ -37,7 +37,7 @@ export function ItemForm({ categories, item }: {
   return (
     <Form action={action} ref={formRef} noValidate aria-busy={pending} aria-label={item ? "Edit item" : "Create item"}>
       {item && <input type="hidden" name="itemId" value={item.id} />}
-      <FieldGroup>
+      <FieldGroup className="gap-5">
         {fields.map(([field, label, maxLength]) => {
           const id = `item-${item?.id ?? "new"}-${field}`;
           const props = {
@@ -65,8 +65,8 @@ export function ItemForm({ categories, item }: {
             </Field>
           );
         })}
-        <p className="text-sm text-muted-foreground">Reorder level: non-negative, up to 3 decimal places. Units are labels, not conversions.</p>
-        <Button type="submit" disabled={pending || !categories.length}>
+        <p className="rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">Reorder level: non-negative, up to 3 decimal places. Units are labels, not conversions. On-hand stock is calculated from movements, not entered here.</p>
+        <Button type="submit" className="w-full" disabled={pending || !categories.length}>
           {pending && <Spinner />}{pending ? "Saving…" : item ? "Save changes" : "Create item"}
         </Button>
         {(generalError || state.message) && (

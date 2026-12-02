@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
+import { ArrowLeftRight, LockKeyhole } from "lucide-react";
 
 export function MovementForm({ itemId, requestId, locations, isManager }: {
   itemId: string; requestId: string; locations: { id: string; name: string }[]; isManager: boolean;
@@ -41,7 +42,7 @@ export function MovementForm({ itemId, requestId, locations, isManager }: {
     <Form action={action} ref={form} noValidate aria-label="Record stock movement" aria-busy={pending}>
       <input type="hidden" name="itemId" value={itemId} />
       <input type="hidden" name="requestId" value={state.values.requestId} />
-      <FieldGroup>
+      <FieldGroup className="gap-5">
         <Field data-invalid={!!state.errors?.kind}>
           <FieldLabel htmlFor="movement-kind">Movement kind</FieldLabel>
           <NativeSelect id="movement-kind" name="kind" value={kind} disabled={pending} onChange={(event) => setKind(event.target.value)}>
@@ -52,7 +53,9 @@ export function MovementForm({ itemId, requestId, locations, isManager }: {
           </NativeSelect>
           {state.errors?.kind && <FieldError>{state.errors.kind[0]}</FieldError>}
         </Field>
-        {kind === "TRANSFER" ? <>{locationField("sourceLocationId", "From")}{locationField("destinationLocationId", "To")}</>
+        {kind === "TRANSFER" ? <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
+          <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><ArrowLeftRight size={14} aria-hidden="true" />Both locations update together</p>
+          {locationField("sourceLocationId", "From")}{locationField("destinationLocationId", "To")}</div>
           : locationField("locationId", "Location")}
         <Field data-invalid={!!state.errors?.quantity}>
           <FieldLabel htmlFor="movement-quantity">Quantity</FieldLabel>
@@ -70,8 +73,8 @@ export function MovementForm({ itemId, requestId, locations, isManager }: {
             required disabled={pending} aria-invalid={!!state.errors?.reason} aria-describedby="reason-error" />
           <FieldError id="reason-error">{state.errors?.reason?.[0]}</FieldError>
         </Field>}
-        <p className="text-sm text-muted-foreground">Movements cannot be edited or deleted. Transfers change both locations together. Stock cannot go below zero.</p>
-        {!locations.length && <p>No assigned locations available. Ask a manager to assign you.</p>}
+        <p className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground"><LockKeyhole size={14} className="mt-0.5 shrink-0" aria-hidden="true" />Movements cannot be edited or deleted. Transfers change both locations together. Stock cannot go below zero.</p>
+        {!locations.length && <p className="rounded-lg border p-3 text-sm">{isManager ? "No locations available. Create a location before recording a movement." : "No assigned locations available. Ask a manager to assign you."}</p>}
         <Button type="submit" disabled={pending || !locations.length}>{pending && <Spinner />}{pending ? "Recording…" : "Record movement"}</Button>
         {(error || state.message) && <div ref={feedback} tabIndex={-1} role={error ? "alert" : "status"} className="rounded-lg border p-3 text-sm">{error ?? state.message}</div>}
       </FieldGroup>
