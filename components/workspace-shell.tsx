@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   Boxes, LayoutDashboard, ArrowLeftRight, Bell, Package, Tags, MapPin,
   Users, UserPlus, Menu, X,
@@ -23,6 +23,18 @@ export function WorkspaceShell({ user, alertCount, children }: {
 }) {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    // A modal left open while resizing would block the desktop sidebar.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) drawer.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+  useEffect(() => {
+    drawer.current?.close();
+  }, [pathname]);
   const links = navigationForRole(user.role);
   const active = links.find((link) => isActiveRoute(pathname, link.href));
   const close = () => drawer.current?.close();

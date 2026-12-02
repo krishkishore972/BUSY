@@ -19,6 +19,11 @@ test("alert cards preserve global exact quantities, item link and episode UTC ti
   }
   assert.doesNotMatch(html, /<script>/);
   assert.doesNotMatch(html, /Dismiss/);
+  const definitionList = html.match(/<dl\b[^>]*>([\s\S]*?)<\/dl>/)?.[1];
+  assert.ok(definitionList);
+  assert.equal((definitionList.match(/<dt\b/g) ?? []).length, 2);
+  assert.equal((definitionList.match(/<dd\b/g) ?? []).length, 2);
+  assert.ok(!definitionList.includes("Quantities in"), "Unit context belongs outside term/value groups");
 });
 
 test("item import result table preserves row errors, successes and escaped filenames", () => {

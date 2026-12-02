@@ -6,7 +6,7 @@ import { ItemStatus } from "./item-status";
 
 type Rows = Awaited<ReturnType<typeof readItemDiscovery>>["rows"];
 export function StockTable({ rows }: { rows: Rows }) {
-  return <div className="overflow-x-auto rounded-lg border">
+  return <div role="region" aria-label="Stock results table" tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring">
     <table className="w-full text-left text-sm">
       <caption className="sr-only">Matching items with ledger-derived stock in the selected scope</caption>
       <thead className="border-b bg-muted/60 text-xs text-muted-foreground"><tr>

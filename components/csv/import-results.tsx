@@ -24,7 +24,7 @@ export function ImportResults(props: Props) {
         <dt className="text-xs text-muted-foreground">{label}</dt><dd className={`mt-1 text-2xl font-semibold tabular-nums ${label === "Failed" && count > 0 ? "text-destructive" : ""}`}>{count}</dd>
       </div>)}
     </dl>
-    {report.results.length > 0 ? <div className="overflow-x-auto rounded-lg border">
+    {report.results.length > 0 ? <div role="region" aria-label="Import result rows" tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Per-row {kind === "items" ? "item" : "receipt"} import results</caption>
         <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr>

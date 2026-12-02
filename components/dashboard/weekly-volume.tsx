@@ -12,7 +12,7 @@ export function WeeklyVolume({ series }: { series: WeeklySeries }) {
       </div>
     </div>
     <p className="text-xs text-muted-foreground">Each unit chart has its own scale. Exact quantities are listed below.</p>
-    <div className="overflow-x-auto rounded-lg bg-muted/30 p-2">
+    <div role="region" aria-label={`Weekly chart in ${series.unit}`} tabIndex={0} className="overflow-x-auto rounded-lg bg-muted/30 p-2 focus-visible:outline-2 focus-visible:outline-ring">
     <svg viewBox="0 0 640 175" role="img" aria-label={`Eight-week receipt and issue volumes in ${series.unit}; exact quantities in the table below.`} className="min-w-[480px] w-full text-muted-foreground">
       <desc>Weekly receipts and issues in {series.unit}. The exact quantities are in the table below.</desc>
       {[15, 55, 95, 135].map((y) => <line key={y} x1="20" y1={y} x2="630" y2={y} stroke="currentColor" opacity={y === 135 ? 0.4 : 0.15} strokeDasharray={y === 135 ? undefined : "3 5"} />)}
@@ -28,7 +28,7 @@ export function WeeklyVolume({ series }: { series: WeeklySeries }) {
       })}
     </svg>
     </div>
-    <div className="overflow-x-auto rounded-lg border">
+    <div role="region" aria-label={`Exact weekly quantities in ${series.unit}`} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring">
       <table className="w-full text-sm">
         <caption className="sr-only">Exact weekly volumes in {series.unit}; weeks start Monday in Asia/Kolkata</caption>
         <thead className="bg-muted/50 text-xs text-muted-foreground"><tr className="border-b"><th scope="col" className="px-3 py-2.5 text-left font-medium">Week starting</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Receipts</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Issues</th></tr></thead>

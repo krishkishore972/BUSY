@@ -16,6 +16,12 @@ returned state. A shared ManagementError renders retry feedback. These component
 do not fetch, authorize or mutate records; existing guarded reads/services remain
 authoritative. Staff provisioning is now laid out within the shared workspace.
 
+Assignment paging now uses `lib/assignments/read-assignments.ts` to batch users
+(staff and assigning managers) and locations sequentially within the same
+repeatable-read transaction. This replaces Prisma multi-relation loading that
+reproduced a pg query-overlap warning. Page size/order and the returned view
+contract remain unchanged; write/authorization services are unaffected.
+
 Stock presentation is decomposed into server-rendered StockTable, ItemStatus,
 LocationBalances, MovementHistory and shared PaginationNav components. These
 consume existing guarded reads; they do not fetch a full catalogue or mutate

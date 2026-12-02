@@ -1,25 +1,12 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { requireManagerUser } from "./session";
-import { readLocationPage } from "@/lib/locations/list-locations";
+import { readAssignments } from "@/lib/assignments/read-assignments";
 
 export async function getManagerAssignments(requestedPage: unknown) {
   await requireManagerUser();
   return prisma.$transaction(async (tx) => {
-    const assignments = await readLocationPage(requestedPage, {
-      count: () => tx.locationAssignment.count(),
-      findPage: (skip, take) => tx.locationAssignment.findMany({
-        skip,
-        take,
-        orderBy: [{ assignedAt: "desc" }, { userId: "desc" }, { locationId: "desc" }],
-        select: {
-          userId: true, locationId: true, assignedAt: true,
-          user: { select: { name: true, email: true, isActive: true, role: true } },
-          location: { select: { name: true } },
-          assignedBy: { select: { name: true } },
-        },
-      }),
-    });
+    const assignments = await readAssignments(tx, requestedPage);
     // Small-distributor pickers: minimal fields only; searchable option paging is
     // a follow-up if the staff/location catalogue becomes large.
     const staff = await tx.user.findMany({

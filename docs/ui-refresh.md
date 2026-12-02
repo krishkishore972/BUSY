@@ -204,3 +204,42 @@ changes, dependencies, deployment or commit. Next is Phase 6 quality review.
 
 Final regression: `pnpm test` passed 128 logic + 19 UI tests (147 total);
 `git diff --check` passed.
+
+## Phase 6 — quality/accessibility/workflow review (partial)
+
+- Login Lighthouse found muted footer text at 4.43:1. Darkened the shared
+  light-theme muted token; rerun scores were 100 accessibility/best practices/SEO.
+- Added named, keyboard-focusable horizontal data regions and shared link focus
+  outlines. Drawer now closes on desktop breakpoint/path changes.
+- Browser verified login skip link/tab order and rendered 320px/1440px layouts.
+  Anonymous login guards checked on all 11 relevant routes.
+- 150 tests passed, lint and production build passed.
+- Authenticated visual, keyboard and mutation workflows remain unverified; no
+  account/session was available. No actual inventory was changed.
+- See `docs/quality-review.md` for findings, evidence, failed QA attempts and the
+  remaining sign-off checklist. Phase 6 is not complete.
+
+### Signed-in manager follow-up
+
+Manager read-only navigation/pages, filter/error/empty states, category disclosure,
+movement-type field switching and CSV export GET verified. Drawer focus containment,
+Escape and focus return passed at 912px. Final Lighthouse audits on the sampled
+manager pages scored 100 accessibility/best practices/SEO.
+
+Fixed two observed findings: alert definition-list markup (audit 96 → 100), and
+assignment relation-query overlap (read-only DB reproduction one warning → zero
+with sequential batches). Same page/permission contracts retained.
+152 tests, lint and production build passed. No inventory/alert writes.
+
+Dev hard-navigation fallback stalls and signed-in responsive-frame rendering limits
+are documented, not claimed fixed. Narrow-manager viewports, staff-role checks and
+permanent-write workflows still await verification. See `docs/quality-review.md`.
+
+### Staff follow-up
+
+Owner switched to staff. Confirmed role-aware navigation, seven direct manager
+GET redirects, no adjustment option or alert-dismissal form, receipt-upload access,
+actual SKU-search submission, stock export and drawer Escape/focus return.
+Sampled reads had no console errors/overflow at 912px; stock audit scored 100.
+No permanent submissions or source changes. Staff unassigned-location rejection,
+narrow-screen layouts and remaining write workflows are still pending.

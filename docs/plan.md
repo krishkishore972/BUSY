@@ -1,5 +1,43 @@
 # Plan
 
+## Phase 6 — staff read-only follow-up
+
+- Owner switched to staff. Confirmed no manager links, seven direct manager-page
+  redirects, no adjustments/dismissal forms, stock/note/receipt-upload access,
+  real SKU search, unfiltered export and drawer Escape/focus return.
+- Sampled reads had no console errors/overflow at 912px. Staff stock audit scored
+  100 accessibility/best practices/SEO. No source or inventory changes.
+- Last code verification remains 152 tests, lint and build passing.
+- Pending: narrow-screen/breakpoint review, unassigned-location and permanent-write
+  test-data workflows. Full evidence/checklist: `docs/quality-review.md`.
+
+## Phase 6 — signed-in manager follow-up
+
+- Owner logged in; completed read-only manager page/navigation, filter/error/empty,
+  drawer focus/Escape, category disclosure, movement-type UI and CSV export checks.
+- Rebuilt production checks isolated development loading-shell stalls. All sampled
+  final audits reported 100 accessibility/best practices/SEO.
+- Fixed invalid alert definition-list child and assignment pg relation-query
+  overlap (reproduced read-only, then verified zero warnings).
+- 152 tests, lint/build passed. No records changed; temporary QA server stopped;
+  browser returned to the existing port-3000 manager overview.
+- Still pending: staff-role checks, narrow/desktop-breakpoint manager layouts,
+  durable write workflows and attachment/spreadsheet review. Dev stalls remain
+  an unconfirmed-cause limitation. See `docs/quality-review.md`.
+
+## UI refresh — Phase 6 quality review (partial)
+
+- Fixed a measured login contrast failure; Lighthouse login accessibility improved
+  96 → 100. Best practices/SEO 100. Added scroll-region keyboard entry/focus and
+  drawer desktop-breakpoint cleanup.
+- Login skip-link/tab sequence and rendered 320px/1440px layouts checked.
+  Anonymous guards passed for 11 routes.
+- 150 tests, lint and production build/TypeScript passed. Authenticated QA is
+  blocked on signing into dedicated test accounts; permanent mutation tests need
+  test data/approval. No data changes or deployment.
+- Full remaining checklist and honest go/no-go: `docs/quality-review.md`.
+  Do not mark the refresh fully signed off yet.
+
 ## UI refresh — Phase 5 alerts/CSV/login
 
 - Styled global alert cards/count/empty state, shared dismissal explanation,

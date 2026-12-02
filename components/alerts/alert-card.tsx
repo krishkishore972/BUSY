@@ -25,8 +25,8 @@ export function AlertCard({ row, children }: { row: Row; children?: ReactNode })
           <dd className="mt-1 break-all font-mono text-xl font-semibold tabular-nums">{row.onHand}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Reorder level</dt>
           <dd className="mt-1 break-all font-mono text-xl font-semibold tabular-nums">{row.item.reorderLevel}</dd></div>
-        <div className="col-span-2 break-words text-xs text-muted-foreground">Quantities in {row.item.unitOfMeasure} · all locations</div>
       </dl>
+      <p className="break-words text-xs text-muted-foreground">Quantities in {row.item.unitOfMeasure} · all locations</p>
       <p className="break-words text-xs leading-relaxed text-muted-foreground">Episode started <time dateTime={row.startedAt.toISOString()}>{row.startedAt.toISOString()}</time> (UTC)</p>
       {children && <div className="mt-auto border-t pt-4">{children}</div>}
     </CardContent>

@@ -1,5 +1,56 @@
 # AI prompts
 
+## Staff Phase 6 follow-up
+
+After being asked to switch to staff, owner said “logged in”.
+Confirmed Staff role and no management navigation, seven direct manager GET home
+redirects, no adjustment option or alert-dismissal forms, stock/note/receipt-upload
+access and real CAB-001 form search. Staff export GET retained all 57 data lines
+despite the search filter. Drawer role links/Escape/focus return passed. Stock
+audit scored 100 accessibility/best practices/SEO.
+
+No permanent submissions, token extraction or source changes. All three sites
+were displayed by this account; did not fabricate an unassigned-site rejection
+test or modify assignments to create one. Narrow-screen and write workflows
+remain pending. Last code suite is 152 passing tests; this pass updates docs only.
+
+## Signed-in Phase 6 follow-up
+
+Owner said “logged in”. Used the manager browser session for read-only review,
+without extracting tokens or submitting permanent writes. Verified dashboard/
+navigation, drawer focus containment/Escape/focus return, stock filter states,
+detail/type-switching UI, manager pages, category disclosure and CSV export GET.
+Dev navigations sometimes stalled on a fallback; cache-bypassing reloads and a
+temporary production build were used rather than counting missing content as a
+pass. The cause remains unconfirmed; signed-in iframe responsive measurements
+were also rejected as hidden and cleaned up.
+
+Alert audit failed definition-list semantics (96 accessibility); moved its unit
+context outside dl and added a regression assertion. Rebuilt alert audit scored
+100. Server log surfaced assignment query-overlap; a separate read-only query
+reproduced one pg warning, then sequential batch reads produced zero. Added two
+tests, preserving output/ordering. Final suite 152 passed, lint/build passed.
+Sampled page audits all passed after the fix. Stopped only the temporary QA server
+and returned the browser to port 3000. Staff/narrow-mobile and permanent-write
+workflows remain pending in `docs/quality-review.md`.
+
+## UI refresh — Phase 6 quality/accessibility/workflow review
+
+Owner requested: “quality, accessibility and workflow review. continue”.
+Reviewed anonymous login in Chromium and audited with Lighthouse: accessibility
+96 due to muted footer contrast 4.43:1. Darkened the shared token; rerun scored
+100 accessibility/best practices/SEO, no failures. Added focusable named data
+scroll regions, link focus outlines and drawer desktop-breakpoint/path cleanup.
+Three new regression tests; 150 default tests, lint and build passed.
+
+Keyboard skip link/tab sequence and rendered 320px/1440px login layouts verified.
+Initial frame readings caught hidden SSR inputs (not counted as rendered success);
+an offscreen rAF-based attempt timed out, so inspected/cleaned up and switched to
+a visible responsive frame with separate reads after rendering. QA frames removed.
+Anonymous login guards checked on 11 routes. No credentials or authenticated
+session available, so authenticated workflow completion is explicitly pending
+in `docs/quality-review.md`. No inventory writes, migration, deployment or commit.
+
 ## UI refresh — Phase 5 alerts, CSV and login
 
 Owner requested: “alerts, CSV and login styling. implement”.

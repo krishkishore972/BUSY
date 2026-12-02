@@ -6,7 +6,7 @@ import type { DashboardReport, StockBreakdown } from "@/lib/dashboard/read-dashb
 import { WeeklyVolume } from "./weekly-volume";
 
 function StockTable({ rows, label }: { rows: StockBreakdown[]; label: string }) {
-  return rows.length ? <div className="overflow-x-auto rounded-lg border">
+  return rows.length ? <div role="region" aria-label={`${label} stock table`} tabIndex={0} className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring">
     <table className="w-full text-sm">
       <caption className="sr-only">{label}; active items only, quantities separated by unit</caption>
       <thead className="bg-muted/60 text-xs text-muted-foreground"><tr className="border-b">
