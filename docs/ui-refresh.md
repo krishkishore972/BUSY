@@ -162,3 +162,45 @@ passed.
 Authenticated desktop/mobile review, category disclosure/form interaction,
 archive/restore, assignment and staff provisioning browser rechecks remain
 pending. No database changes, dependencies, deployment or commit.
+
+## Phase 5 — alerts, CSV and login
+
+Implemented:
+
+- Alert header/actions, visible-count badge, global stock/reorder cards and exact
+  quantities with unit labels. Shared dismissal consequences are explicit; the
+  empty state does not claim inventory is healthy when alerts were dismissed.
+  Staff still cannot see dismissal forms; the existing server checks remain.
+- Consistent alert loading/retry presentation and shared pagination.
+- Shared native CSV upload field with labelled instructions and 512 KB/1,000-row
+  limits. No fake drag-and-drop, preview or upload-progress control.
+- Item/receipt imports retain their actions, file field, per-row processing and
+  feedback focus. Receipt session ID stays frozen across revalidation. Guidance
+  explains reload deduplication limits and permanent receipt writes.
+- Shared result panels show created/recorded, already-recorded and failed states
+  with icons/text as well as colour. Row numbers, exact quantities, errors, item
+  links and escaped filenames remain visible in scrollable tables. Zero-data-row
+  results are explicit.
+- CSV format guides distinguish example values from existing database records.
+  Category choices are bounded/scrollable; an empty category set disables the item
+  upload button and explains the prerequisite.
+- Responsive login composition with a desktop overview panel, mobile branding,
+  larger fields/button and error focus. Session redirects, credential submission,
+  password handling and public-registration policy remain unchanged.
+
+Verification: six new server-rendered tests cover exact alert values/UTC time,
+mixed item results, recorded/replayed/failed receipt rows, header-only files,
+upload labels/limits/pending lock, and login composition. Lint and production
+build/TypeScript passed.
+
+Browser check at localhost:3000/login, 912px viewport: one page heading, 44px input
+heights, no horizontal overflow and no console errors on load. Blank submission
+rendered email/password validation errors and focused email. No credentials were
+used and no signed-in flow was exercised.
+
+Authenticated alert dismissal and CSV upload/replay/download checks, desktop
+split-login and narrow-mobile review remain pending. No business-service/schema
+changes, dependencies, deployment or commit. Next is Phase 6 quality review.
+
+Final regression: `pnpm test` passed 128 logic + 19 UI tests (147 total);
+`git diff --check` passed.

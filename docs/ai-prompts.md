@@ -1,5 +1,17 @@
 # AI prompts
 
+## UI refresh — Phase 5 alerts, CSV and login
+
+Owner requested: “alerts, CSV and login styling. implement”.
+Restyled alert cards/empty states/dismissal feedback; introduced shared native CSV
+upload and per-row result panels; styled format guides and login composition.
+Preserved actions, alert rules, import limits, exact quantities, receipt replay
+session and authentication/password contracts. Added six rendering tests; those,
+lint and production build passed on the first run. Browser check on anonymous
+localhost login at 912px found no overflow or console errors on load; blank
+submission produced field errors and focused email. Authenticated workflows and
+narrow-mobile/full-desktop review remain pending. No deployment or commit.
+
 ## UI refresh — Phase 4 manager workspace
 
 Owner requested: “manager workspace styling. start implementing”.

@@ -1,5 +1,14 @@
 # CSV import and export (requirement 7)
 
+## UI refresh
+
+Upload pages now use shared labelled native file inputs, explicit limits and
+format guides, plus summary tiles and row-specific result tables. Recorded,
+replayed and failed receipts remain distinct. Receipt session IDs remain frozen
+and exact quantities are displayed without conversion. Example CSV values are
+labelled as examples, not promises that those records exist. See
+`docs/ui-refresh.md` Phase 5 for checks and pending authenticated verification.
+
 ## Scope
 
 Requirement 7 is implemented as three slices:

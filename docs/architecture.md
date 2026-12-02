@@ -2,6 +2,13 @@
 
 ## Shared workspace presentation
 
+Supporting flows share AlertCard, CsvUploadField, ImportResults and LoginLayout
+presentation. ImportResults accepts only returned form state; it neither uploads
+files nor writes data. Client import forms retain their existing actions and
+receipt-session identity. Alert quantities/episodes remain server-read and
+dismissals remain manager-guarded. LoginLayout renders around the existing
+session-aware login content; it does not implement authentication.
+
 Manager routes share server-rendered `ManagementWorkspace` and
 `ManagementColumns` presentation, `ManagerItemList`/`LocationList`, plus the
 existing PaginationNav. Client forms retain their Server Actions and typed

@@ -3,9 +3,10 @@
 import Form from "next/form";
 import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { CsvUploadField } from "@/components/csv/upload-field";
+import { ImportResults } from "@/components/csv/import-results";
 import { initialItemImportState } from "@/lib/items/import-state";
 import { importItemsAction } from "./actions";
 
@@ -15,63 +16,23 @@ export function ItemImportForm({ categories }: { categories: { id: string; name:
   useEffect(() => {
     if (state.error || state.message) feedback.current?.focus();
   }, [state]);
-  return (
-    <div className="space-y-6">
-      <Form action={action} noValidate aria-busy={pending} aria-label="Import items from CSV">
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="items-csv">CSV file</FieldLabel>
-            <Input id="items-csv" name="file" type="file" accept=".csv,text/csv" required disabled={pending} />
-            <p className="text-sm text-muted-foreground">
-              Required columns: sku, name, description, unit_of_measure, reorder_level, category.
-              Categories are matched case-insensitively by name. Up to 1,000 data rows.
-            </p>
-          </Field>
-          <p className="text-sm text-muted-foreground">
-            Existing categories: {categories.length ? categories.map((category) => category.name).join(", ") : "none yet"}.
-          </p>
-          <Button type="submit" disabled={pending}>
-            {pending && <Spinner />}{pending ? "Importing…" : "Import items"}
-          </Button>
-          {(state.error || state.message) && (
-            <div ref={feedback} tabIndex={-1} role={state.error ? "alert" : "status"}
-              className="rounded-lg border p-3 text-sm">
-              {state.error ?? state.message}
-            </div>
-          )}
-        </FieldGroup>
-      </Form>
-      {state.summary && (
-        <section aria-label="Item import results" className="space-y-3">
-          <h2 className="text-xl font-semibold">Results</h2>
-          <p>
-            {state.summary.total} rows: {state.summary.created} created, {state.summary.failed} failed.
-            {state.fileName ? ` File: ${state.fileName}.` : ""}
-          </p>
-          {state.results.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Per-row item import results</caption>
-                <thead><tr className="border-b">
-                  <th scope="col" className="p-2">Row</th><th scope="col" className="p-2">SKU</th>
-                  <th scope="col" className="p-2">Status</th><th scope="col" className="p-2">Message</th>
-                </tr></thead>
-                <tbody>{state.results.map((result) => (
-                  <tr key={result.row} className="border-b align-top">
-                    <td className="p-2 font-mono">{result.row}</td>
-                    <td className="max-w-48 break-words p-2">{result.sku || "—"}</td>
-                    <td className="p-2">{result.status === "created" ? "Created" : "Failed"}</td>
-                    <td className="p-2">
-                      {result.message}
-                      {result.itemId && <> <a className="underline" href={`/manager/items/${result.itemId}`}>View item</a></>}
-                    </td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-    </div>
-  );
+  return <div className="min-w-0 space-y-6">
+    <Form action={action} noValidate aria-busy={pending} aria-label="Import items from CSV">
+      <FieldGroup className="gap-5">
+        <CsvUploadField id="items-csv" pending={pending}
+          description="Required: sku, name, description, unit_of_measure, reorder_level, category. Categories match by name, ignoring case." />
+        <div className="rounded-lg border bg-muted/20 p-4">
+          <p className="mb-2 text-xs font-medium">Available categories</p>
+          {categories.length ? <ul aria-label="Available import categories" className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+            {categories.map((category) => <li key={category.id} className="max-w-full break-words rounded-md border bg-card px-2 py-1 text-xs text-muted-foreground">{category.name}</li>)}
+          </ul> : <p className="text-xs text-muted-foreground">No categories yet. Create a category before importing items.</p>}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">Each valid row creates a new item and its creation history. Existing SKUs fail rather than being edited.</p>
+        <Button type="submit" disabled={pending || !categories.length}>{pending && <Spinner />}{pending ? "Importing…" : "Import items"}</Button>
+        {(state.error || state.message) && <div ref={feedback} tabIndex={-1} role={state.error ? "alert" : "status"}
+          className={`rounded-lg border p-3 text-sm ${state.error ? "text-destructive" : ""}`}>{state.error ?? state.message}</div>}
+      </FieldGroup>
+    </Form>
+    <ImportResults kind="items" report={state} />
+  </div>;
 }

@@ -1,41 +1,41 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAlerts } from "@/app/lib/alerts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DismissAlertForm } from "./dismiss-form";
+import { PageHeader } from "@/components/page-header";
+import { PageState } from "@/components/page-state";
+import { PaginationNav } from "@/components/pagination-nav";
+import { AlertCard } from "@/components/alerts/alert-card";
+import { Button } from "@/components/ui/button";
+import { Info, ArrowUpRight } from "lucide-react";
 
 type Props = { searchParams: Promise<{ page?: string | string[] }> };
 async function AlertsContent({ searchParams }: Props) {
   const params = await searchParams;
   const { rows, page, total, totalPages, isManager } = await getAlerts(Array.isArray(params.page) ? undefined : params.page);
-  return <section className="mx-auto max-w-5xl space-y-6 p-6 sm:p-10">
-    <h1 className="text-3xl font-semibold">Low-stock alerts</h1>
-    <p className="text-sm text-muted-foreground">
+  return <section className="mx-auto max-w-7xl space-y-6 p-6 sm:p-10">
+    <PageHeader title="Low-stock alerts" description="Review active items at or below reorder, using stock across all locations."
+      actions={<Button variant="outline" nativeButton={false} render={<Link href="/stock?lowStock=true" />}>View all low-stock items<ArrowUpRight aria-hidden="true" /></Button>} />
+    <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
+    <Info size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+    <p className="text-xs leading-relaxed text-muted-foreground">
       Active items at or below reorder, using stock across all locations. Dismissals are shared.
       A dismissed alert stays hidden while stock remains low and can return after recovery and a new low-stock episode.
       Reorder changes and restore also reevaluate the threshold.
-    </p>
-    {!isManager && <p className="text-sm">Only managers can dismiss alerts.</p>}
-    <p role="status">{total} visible {total === 1 ? "alert" : "alerts"}</p>
-    {!rows.length && <p>No undismissed low-stock alerts. Items may still be low if a manager dismissed their current episode.</p>}
-    <ul className="grid gap-4 sm:grid-cols-2">{rows.map((row) => <li key={row.id}>
-      <Card>
-        <CardHeader><CardTitle><Link className="break-words underline" href={`/stock/${row.item.id}`}>{row.item.name}</Link></CardTitle></CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <p className="break-words">{row.item.sku} · {row.item.category.name}</p>
-          <p>Global stock: <strong>{row.onHand}</strong> {row.item.unitOfMeasure} · Reorder: {row.item.reorderLevel}</p>
-          <p>Episode started <time dateTime={row.startedAt.toISOString()}>{row.startedAt.toISOString()} (UTC)</time></p>
-          {isManager && <DismissAlertForm episodeId={row.id} />}
-        </CardContent>
-      </Card>
+      {!isManager && <span className="mt-2 block font-medium text-foreground">Only managers can dismiss alerts.</span>}
+    </p></div>
+    <div className="flex flex-wrap items-center gap-3">
+      <h2 className="text-sm font-semibold">Needs review</h2>
+      <p role="status" className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">{total} visible {total === 1 ? "alert" : "alerts"}</p>
+    </div>
+    {!rows.length && <PageState title="No undismissed low-stock alerts" description="Items may still be low if a manager dismissed their current episode. Use View all low-stock items to check the full position." />}
+    <ul aria-label="Visible low-stock alerts" className="grid gap-5 xl:grid-cols-2">{rows.map((row) => <li key={row.id} className="min-w-0">
+      <AlertCard row={row}>{isManager && <DismissAlertForm episodeId={row.id} />}</AlertCard>
     </li>)}</ul>
-    <nav aria-label="Alert pagination" className="flex justify-between gap-3">
-      {page > 1 && <Link className="underline" href={`/alerts?page=${page - 1}`}>Previous</Link>}
-      <span>Page {page} of {totalPages}</span>
-      {page < totalPages && <Link className="underline" href={`/alerts?page=${page + 1}`}>Next</Link>}
-    </nav>
+    <PaginationNav label="Alert pagination" page={page} totalPages={totalPages}
+      previousHref={`/alerts?page=${page - 1}`} nextHref={`/alerts?page=${page + 1}`} />
   </section>;
 }
 export default function AlertsPage(props: Props) {
-  return <main><Suspense fallback={<p role="status" className="p-6">Loading low-stock alerts…</p>}><AlertsContent {...props} /></Suspense></main>;
+  return <main><Suspense fallback={<div className="p-6"><PageState kind="loading" title="Loading low-stock alerts…" /></div>}><AlertsContent {...props} /></Suspense></main>;
 }

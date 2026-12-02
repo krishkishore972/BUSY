@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getActiveUser } from "../lib/session";
 import { LoginForm } from "./login-form";
+import { LoginLayout } from "@/components/auth/login-layout";
+import { PageState } from "@/components/page-state";
 
 async function LoginContent() {
   if (await getActiveUser()) redirect("/");
@@ -10,10 +12,10 @@ async function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <Suspense fallback={<p role="status">Checking your session…</p>}>
+    <main><LoginLayout>
+      <Suspense fallback={<PageState kind="loading" title="Checking your session…" />}>
         <LoginContent />
       </Suspense>
-    </main>
+    </LoginLayout></main>
   );
 }

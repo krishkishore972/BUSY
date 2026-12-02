@@ -1,5 +1,20 @@
 # Plan
 
+## UI refresh — Phase 5 alerts/CSV/login
+
+- Styled global alert cards/count/empty state, shared dismissal explanation,
+  pagination and retry feedback. Existing episode semantics are unchanged.
+- Added reusable CSV upload/results presentation; preserved per-row outcomes,
+  exact quantities, receipt session/replay keys and actions.
+- Styled login layout/fields and focusable errors without changing authentication.
+- Six new rendering tests, lint and production build/TypeScript passed.
+  Final default suite: 147 passed (128 logic + 19 UI); diff whitespace check passed.
+  Browser-checked anonymous login at 912px: no overflow/errors, blank-input
+  validation and email focus verified. No authenticated action performed.
+- Signed-in alert/import browser checks and mobile/desktop visual review remain
+  pending. No database changes, deployment or commit.
+- Next: Phase 6 quality, accessibility, responsive and workflow review.
+
 ## UI refresh — Phase 4 manager workspace
 
 - Added shared management header/columns; styled item catalogue/status navigation,

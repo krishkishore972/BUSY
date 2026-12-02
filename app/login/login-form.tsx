@@ -32,6 +32,7 @@ export function LoginForm() {
     FormData
   >(loginAction, initialLoginState);
   const formRef = React.useRef<HTMLFormElement>(null);
+  const errorRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (formState.success) {
@@ -47,15 +48,15 @@ export function LoginForm() {
     if (field) {
       const input = formRef.current?.elements.namedItem(field);
       if (input instanceof HTMLInputElement) input.focus();
-    }
+    } else if (formState.error) errorRef.current?.focus();
   }, [formState]);
 
   const busy = pending || formState.success;
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <p className="mb-2 text-sm font-medium">Inventory &amp; Stock Control</p>
+    <Card className="w-full [--card-spacing:--spacing(6)]">
+      <CardHeader className="pb-2">
+        <p className="mb-2 text-xs font-medium uppercase tracking-widest text-primary">Sign in to your workspace</p>
         <CardTitle>
           <h1 className="text-3xl font-semibold">Welcome back</h1>
         </CardTitle>
@@ -63,11 +64,12 @@ export function LoginForm() {
       </CardHeader>
       <CardContent>
         <Form action={formAction} id="login-form" ref={formRef} noValidate aria-busy={busy}>
-          <FieldGroup>
+          <FieldGroup className="gap-5">
             <Field data-invalid={!!formState.errors?.email?.length} data-disabled={busy}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
+                className="h-11"
                 name="email"
                 type="email"
                 defaultValue={formState.values.email}
@@ -86,6 +88,7 @@ export function LoginForm() {
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
                 id="password"
+                className="h-11"
                 name="password"
                 type="password"
                 autoComplete="current-password"
@@ -98,7 +101,7 @@ export function LoginForm() {
                 <FieldError id="password-error">{formState.errors.password[0]}</FieldError>
               )}
             </Field>
-            {formState.error && <FieldError>{formState.error}</FieldError>}
+            {formState.error && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{formState.error}</div>}
             <FieldDescription>
               Need an account? Contact your inventory manager.
             </FieldDescription>
@@ -107,7 +110,7 @@ export function LoginForm() {
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="submit" disabled={busy} form="login-form" className="w-full">
+          <Button type="submit" disabled={busy} form="login-form" className="h-11 w-full">
             {busy && <Spinner />}
             {busy ? "Signing in…" : "Sign in"}
           </Button>
