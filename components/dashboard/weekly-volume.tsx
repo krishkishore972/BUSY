@@ -3,30 +3,38 @@ import { maximumVolume, volumeBarHeight } from "@/lib/dashboard/chart-math";
 
 export function WeeklyVolume({ series }: { series: WeeklySeries }) {
   const maximum = maximumVolume(series.weeks);
-  return <figure className="space-y-3">
-    <figcaption className="font-medium">Receipt and issue volume — {series.unit}</figcaption>
-    <p className="text-xs text-muted-foreground">Blue: receipts · Orange: issues · Each chart has its own scale.</p>
-    <svg viewBox="0 0 640 175" role="img" aria-label={`Eight-week receipt and issue volumes in ${series.unit}; exact quantities in the table below.`} className="w-full min-w-0">
+  return <figure className="min-w-0 space-y-4 rounded-xl border p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <figcaption className="break-words font-medium">Receipt and issue volume — {series.unit}</figcaption>
+      <div className="flex gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm bg-[#0f766e]" />Receipts</span>
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm bg-[#c2410c]" />Issues</span>
+      </div>
+    </div>
+    <p className="text-xs text-muted-foreground">Each unit chart has its own scale. Exact quantities are listed below.</p>
+    <div className="overflow-x-auto rounded-lg bg-muted/30 p-2">
+    <svg viewBox="0 0 640 175" role="img" aria-label={`Eight-week receipt and issue volumes in ${series.unit}; exact quantities in the table below.`} className="min-w-[480px] w-full text-muted-foreground">
       <desc>Weekly receipts and issues in {series.unit}. The exact quantities are in the table below.</desc>
-      <line x1="20" y1="135" x2="630" y2="135" stroke="currentColor" />
+      {[15, 55, 95, 135].map((y) => <line key={y} x1="20" y1={y} x2="630" y2={y} stroke="currentColor" opacity={y === 135 ? 0.4 : 0.15} strokeDasharray={y === 135 ? undefined : "3 5"} />)}
       {series.weeks.map((week, index) => {
         const x = 30 + index * 75;
         const receiptHeight = volumeBarHeight(week.receipts, maximum);
         const issueHeight = volumeBarHeight(week.issues, maximum);
         return <g key={week.week}>
-          <rect x={x} y={135 - receiptHeight} width="20" height={receiptHeight} fill="#2563eb" />
-          <rect x={x + 24} y={135 - issueHeight} width="20" height={issueHeight} fill="#c2410c" />
+          <rect x={x} y={135 - receiptHeight} width="20" height={receiptHeight} rx="3" fill="#0f766e" />
+          <rect x={x + 24} y={135 - issueHeight} width="20" height={issueHeight} rx="3" fill="#c2410c" />
           <text x={x + 22} y="156" textAnchor="middle" fontSize="10" fill="currentColor">{week.week.slice(5)}</text>
         </g>;
       })}
     </svg>
-    <div className="overflow-x-auto">
+    </div>
+    <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <caption className="sr-only">Exact weekly volumes in {series.unit}; weeks start Monday in Asia/Kolkata</caption>
-        <thead><tr className="border-b"><th scope="col" className="py-2 text-left">Week starting</th><th scope="col" className="text-right">Receipts</th><th scope="col" className="text-right">Issues</th></tr></thead>
-        <tbody>{series.weeks.map((week) => <tr key={week.week} className="border-b">
-          <th scope="row" className="py-2 text-left font-normal">{week.week}</th>
-          <td className="text-right font-mono">{week.receipts}</td><td className="text-right font-mono">{week.issues}</td>
+        <thead className="bg-muted/50 text-xs text-muted-foreground"><tr className="border-b"><th scope="col" className="px-3 py-2.5 text-left font-medium">Week starting</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Receipts</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Issues</th></tr></thead>
+        <tbody className="divide-y">{series.weeks.map((week, index) => <tr key={week.week} className="hover:bg-muted/30">
+          <th scope="row" className="whitespace-nowrap px-3 py-2.5 text-left font-normal">{week.week}{index === series.weeks.length - 1 && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">This week</span>}</th>
+          <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums">{week.receipts}</td><td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums">{week.issues}</td>
         </tr>)}</tbody>
       </table>
     </div>

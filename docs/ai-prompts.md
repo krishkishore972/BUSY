@@ -1,5 +1,26 @@
 # AI prompts
 
+## UI refresh — Phase 2 dashboard
+
+Owner requested: “Phase 2: dashboard styling. implement”.
+Restyled the overview header/actions, metric cards, category/location summaries,
+and unit-separated SVG charts with exact-value tables. Preserved IST/Monday
+boundaries and all aggregation logic. No invented trends, percentages or mixed-unit
+totals. Added three server-rendered markup tests and included them in `pnpm test`.
+128 existing tests and all three presentation tests passed. Authenticated visual
+review remains pending; no existing browser session was available.
+
+## UI refresh — Phase 1
+
+Owner requested a phased UI revamp and then: “Phase 1—foundation and navigation.
+start implementing”. Implemented a neutral/teal theme, desktop sidebar,
+native-dialog mobile navigation, role-aware links, active parent routes,
+account/logout controls, skip link and shared page header/state components.
+Preserved business rules and existing routes. The sans font theme token referenced
+itself; corrected it to the existing Geist variable. Added role/route regression
+tests. 128 tests, lint and production build passed. Authenticated visual/mobile
+keyboard checks remain pending; no deployment or commit.
+
 ## Stock-detail pg deprecation warning
 
 Owner reported `Calling client.query() when the client is already executing a

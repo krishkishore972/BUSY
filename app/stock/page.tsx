@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getStockItems } from "@/app/lib/stock";
 import { ItemDiscoveryForm } from "@/components/items/discovery-form";
 import { itemDiscoveryHref } from "@/lib/validations/item-discovery";
+import { PageHeader } from "@/components/page-header";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 async function StockContent({ searchParams }: Props) {
@@ -13,17 +14,14 @@ async function StockContent({ searchParams }: Props) {
     ? locations.find((location) => location.id === result.filters.locationId) : null;
   return <section className="mx-auto max-w-6xl space-y-6 p-6 sm:p-10">
     <Link href="/" className="underline">Back to home</Link>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-semibold">Stock and movements</h1>
-      <div className="flex flex-wrap gap-2">
+    <PageHeader title="Stock and movements" description="Find items, check stock across locations, and record movements." actions={<>
         <Button variant="outline" nativeButton={false} render={<Link href="/stock/import" />}>
           Import receipts CSV
         </Button>
         <Button nativeButton={false} render={<Link href="/stock/export" prefetch={false} />}>
           Download stock CSV
         </Button>
-      </div>
-    </div>
+    </>} />
     <p className="text-sm text-muted-foreground">
       The export includes every item and location, including archived items and zero balances.
     </p>

@@ -1,11 +1,12 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { WorkspaceShell } from "./workspace-shell";
 import { getActiveUser } from "@/app/lib/session";
 import { prisma } from "@/app/lib/prisma";
 import { readAlertCount } from "@/lib/alerts/read-alerts";
 
-export async function InventoryNav() {
+export async function InventoryNav({ children }: { children: ReactNode }) {
   const actor = await getActiveUser();
-  if (!actor) return null;
+  if (!actor) return <div id="workspace-content" tabIndex={-1}>{children}</div>;
   let count: number | null = null;
   try {
     count = await readAlertCount(prisma);
@@ -13,14 +14,7 @@ export async function InventoryNav() {
     // A failed query (or pending migration) must never masquerade as zero alerts.
     console.error("[alerts] Navigation count unavailable.");
   }
-  return <nav aria-label="Inventory navigation" className="flex flex-wrap items-center gap-5 border-b px-6 py-3 text-sm">
-    <Link href="/" className="underline">Home</Link>
-    <Link href="/stock" className="underline">Stock and movements</Link>
-    <Link href="/alerts" className="flex items-center gap-2 underline">
-      Low-stock alerts
-      <span className="rounded-full border px-2 py-0.5 font-medium" aria-label={count === null ? "Alert count unavailable" : `${count} visible low-stock alerts`}>
-        {count === null ? "Unavailable" : count}
-      </span>
-    </Link>
-  </nav>;
+  return <WorkspaceShell user={{ name: actor.name, email: actor.email, role: actor.role }} alertCount={count}>
+    {children}
+  </WorkspaceShell>;
 }

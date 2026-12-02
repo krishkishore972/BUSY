@@ -2,46 +2,30 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getDashboard } from "./lib/dashboard";
-import { LogoutForm } from "./logout-form";
+import { PageHeader } from "@/components/page-header";
+import { PageState } from "@/components/page-state";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
+import { ArrowUpRight, Plus, Upload } from "lucide-react";
 
 async function SignedInHome() {
   const { user, report } = await getDashboard();
   return (
     <section className="mx-auto w-full max-w-7xl p-6 sm:p-10">
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Inventory &amp; Stock Control</h1>
-        <LogoutForm />
-      </header>
-      <h2 className="mb-2 text-xl font-medium">Welcome, {user.name}</h2>
-      <p>{user.email}</p>
-      <p className="mt-2 text-sm">Role: {user.role === "MANAGER" ? "Inventory manager" : "Warehouse staff"}</p>
-      <div className="mt-6">
-        <Button nativeButton={false} render={<Link href="/stock" />}>Stock and movements</Button>
-      </div>
-      {user.role === "MANAGER" && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link href="/staff/new" />}>
-            Create staff
+      <PageHeader title="Overview" description={`Welcome, ${user.name}. Here’s your inventory at a glance.`}
+        actions={<>
+          <Button variant="outline" nativeButton={false} render={<Link href="/stock/import" />}>
+            <Upload aria-hidden="true" />Import receipts
           </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/manager/locations" />}>
-            Locations
+          <Button nativeButton={false} render={<Link href="/stock" />}>
+            View stock<ArrowUpRight aria-hidden="true" />
           </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/manager/assignments" />}>
-            Staff assignments
-          </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/manager/categories" />}>
-            Categories
-          </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/manager/items" />}>
-            Items
-          </Button>
-        </div>
-      )}
-      <p className="mt-8 text-sm">
-        Record stock movements above. Managers also maintain items, locations, and staff access.
-      </p>
+        </>} />
       <DashboardOverview report={report} />
+      {user.role === "MANAGER" && <section aria-label="Manager shortcuts" className="mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4">
+        <span className="mr-auto text-sm text-muted-foreground">Keep your catalogue and team up to date.</span>
+        <Button variant="outline" nativeButton={false} render={<Link href="/manager/items" />}><Plus aria-hidden="true" />Manage items</Button>
+        <Button variant="outline" nativeButton={false} render={<Link href="/staff/new" />}><Plus aria-hidden="true" />Create staff</Button>
+      </section>}
     </section>
   );
 }
@@ -49,7 +33,7 @@ async function SignedInHome() {
 export default function Home() {
   return (
     <main>
-      <Suspense fallback={<p role="status" className="p-6">Loading your dashboard…</p>}>
+      <Suspense fallback={<div className="p-6"><PageState kind="loading" title="Loading your dashboard…" /></div>}>
         <SignedInHome />
       </Suspense>
     </main>

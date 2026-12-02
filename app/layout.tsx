@@ -26,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={<p role="status" className="px-6 py-3 text-sm">Loading navigation…</p>}><InventoryNav /></Suspense>
-        {children}
+        <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+        <Suspense fallback={<p role="status" className="p-6 text-sm text-muted-foreground">Loading workspace…</p>}>
+          <InventoryNav>{children}</InventoryNav>
+        </Suspense>
       </body>
     </html>
   );

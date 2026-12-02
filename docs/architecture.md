@@ -1,5 +1,15 @@
 # Architecture
 
+## Shared workspace presentation
+
+The root layout passes server-rendered route children through the guarded
+`InventoryNav` server component. It resolves the active identity and alert count,
+then renders a client `WorkspaceShell` for active-route highlighting, desktop
+navigation and a native modal mobile drawer. Anonymous routes receive no shell.
+Only display identity and count cross this boundary; database access stays server
+side. Pages retain their own guards and main landmarks. Sidebar visibility is not
+authorization. See `docs/ui-refresh.md` for the phased presentation work.
+
 ## CSV import and export — requirement 7
 
 ```text

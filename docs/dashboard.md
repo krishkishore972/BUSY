@@ -1,5 +1,17 @@
 # Inventory dashboard (requirement 8)
 
+## UI refresh — Phase 2
+
+Dashboard presentation now uses icon-led metric cards, an amber nonzero reorder
+state, focused page actions, clearer category/location tables and teal/orange
+unit-specific charts. Exact quantities, all eight weeks, the IST snapshot time
+and chart data tables remain visible; duplicate site names carry location UUIDs.
+No reporting SQL, stock semantics or clock boundaries changed.
+
+128 existing tests and three server-rendered presentation tests passed. The
+presentation tests are included in `pnpm test`. Authenticated desktop/mobile
+visual review remains pending. See `docs/ui-refresh.md`.
+
 ## Approved scope and acceptance criteria
 
 - Existing `/` landing page becomes the dashboard for all active users. Preserve

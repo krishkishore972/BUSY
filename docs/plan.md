@@ -1,5 +1,28 @@
 # Plan
 
+## UI refresh — Phase 2 dashboard
+
+- Restyled dashboard cards, reporting metadata, unit-separated stock tables,
+  chart legends/grid lines and exact-value tables. Simplified page actions and
+  moved management shortcuts below the report; all tools remain in navigation.
+- No reporting query, permission, schema or inventory mutation changes.
+- 128 existing tests plus three server-rendered UI tests passed; new UI tests are
+  included in the default test command. Authenticated mobile/desktop visual review
+  remains pending. See `docs/ui-refresh.md`.
+- Next after review: Phase 3 stock discovery and detail presentation.
+
+## UI refresh — Phase 1 foundation/navigation
+
+- Implemented neutral/teal theme, corrected the sans font token, desktop sidebar,
+  native-modal mobile drawer, active route highlighting, manager navigation,
+  account/logout controls and skip link. Existing page routes/guards are preserved.
+- Added shared page-header and page-state components; adopted headers on overview
+  and stock, plus dashboard loading and generic error presentation.
+- 128 unit tests, lint and production build/TypeScript passed. Authenticated
+  desktop/mobile visual and keyboard review remain pending before Phase 1 sign-off.
+- No schema/business-rule changes, deployment or commit. See `docs/ui-refresh.md`.
+- Next phase after review: dashboard presentation (not reporting logic).
+
 ## Stock-detail pg overlap warning
 
 - Replaced movement-history multi-relation `include` with explicit sequential
