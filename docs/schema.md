@@ -1,5 +1,24 @@
 # Schema
 
+## CSV import and export — no schema migration
+
+The export reads existing Item, Category, Location and StockMovement tables. It
+cross-joins items and locations to emit every pair, including archived items and
+zero balances, and left-joins exact ledger contribution totals. Item/location UUIDs
+accompany names because location names are not unique.
+
+No export table, stored balance, materialized view or migration was added. The
+query is read-only and runs in one repeatable-read transaction. At much larger
+scale, materializing all item/location pairs in memory and the ledger aggregation
+are the first costs; stream the response or define a bounded export policy after
+measurement.
+
+Imports also reuse the existing tables. Item import writes Item + ItemEvent through
+`changeItem`; receipt import writes StockMovement through `recordMovement`. Both
+run one transaction per row, so a failed row leaves no partial write while earlier
+rows remain committed. No import-batch table was added: results are returned
+synchronously and the browser state is not resumable. See `docs/csv.md`.
+
 ## Dashboard reads — no schema migration
 
 Requirement 8 reports are derived from the existing Item, Category, Location and

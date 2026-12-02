@@ -1,5 +1,45 @@
 # Architecture
 
+## CSV import and export — requirement 7
+
+```text
+Manager -> /manager/items/import -> Server Action
+  -> active-manager check -> CSV parse/limit
+  -> per row: itemSchema -> changeItem (lock, unique SKU, CREATED event)
+  -> per-row results (created/failed), earlier rows kept
+
+Active user -> /stock/import -> Server Action
+  -> active-user check -> CSV parse/limit
+  -> per row: resolve SKU/location -> movementSchema -> recordMovement
+     (actor + item locks, assignment/archive/balance rules, replay key)
+  -> per-row results (recorded/replayed/failed)
+
+Active user -> /stock -> Download stock CSV
+  -> GET /stock/export
+  -> requireActiveUser (anonymous -> /login)
+  -> one repeatable-read PostgreSQL transaction
+  -> item × location pairs + ledger contribution totals
+  -> exact normalized decimal strings
+  -> quoted/formula-safe CSV response (attachment, no-store)
+```
+
+The two imports are deliberately row-at-a-time. A failed row reports its CSV row
+number and reason without undoing earlier rows; each row is still atomic through
+the existing item or movement service. Item import never updates or restores an
+existing SKU. Receipt import resolves duplicate location names with `location_id`
+and uses a page-session-derived request key so retrying the same form replays.
+
+The export is a full current position: every item, every location, archived items,
+and zero balances. Item/location UUIDs disambiguate duplicate location names. It
+is intentionally unfiltered; discovery filters affect only the on-screen table.
+No schema, stored balance or dependency was added.
+
+`lib/csv/parse.ts` and `lib/csv/upload.ts` own parsing and limits;
+`lib/items/import.ts`, `lib/stock/import-receipts.ts` and `lib/stock/export.ts`
+own the domain work. Text cells are quoted, embedded quotes are doubled, and
+spreadsheet formula starts are neutralized on export. See `docs/csv.md` for the
+contracts, verification and pending authenticated browser checks.
+
 ## Inventory dashboard — requirement 8
 
 ```text
@@ -33,8 +73,9 @@ week plus seven previous Monday-based weeks, zero-filled per unit.
 
 No dashboard/current-stock table, materialized balance or schema migration was
 added. See `docs/dashboard.md` for approved rules, test evidence and pending
-authenticated browser/performance checks. Requirement 7 CSV import/export remains
-the main unbuilt functional slice.
+authenticated browser/performance checks. Requirement 7 is implemented across item
+import, bulk receipt import and stock export; authenticated browser uploads and
+downloads remain pending.
 
 ## Persistent global low-stock alerts
 

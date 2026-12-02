@@ -1,5 +1,14 @@
 # AI prompts
 
+## Stock-detail pg deprecation warning
+
+Owner reported `Calling client.query() when the client is already executing a
+query` at `StockItemPage`. The surrounding reads were already sequential;
+Prisma's multi-relation movement include was the suspected internal overlap.
+Replaced it with explicit sequential batched relation reads, without suppressing
+warnings or changing dependencies. Added two regression tests; 126 tests and
+the production build passed. Browser confirmation of warning removal is pending.
+
 ## Build command — missing generated Prisma Client
 
 ### Prompt
@@ -873,3 +882,89 @@ metadata and hoists it, so the server/client trees disagreed. Replaced the SVG
 `<title>` and per-bar titles with `aria-label`/`desc` and the existing exact-value
 table. 110 tests, lint and production build/TypeScript passed after the fix;
 authenticated browser re-verification remains pending.
+
+## Start CSV export
+
+### Prompt and approved scope
+
+> > start with CSV export today,
+>
+> start implementation
+
+Implemented the read-only export first, without waiting for the import slices.
+Documented the interpretation in `docs/csv.md`: all items (including
+archived), all locations (including zero balances), item/location IDs to
+disambiguate duplicate names, exact ledger-derived decimal strings, and safe CSV
+text handling.
+
+### Result and verification
+
+Added the export SQL/serializer, guarded server caller, `/stock/export` route and a
+download link with scope text on `/stock`. No schema, migration or dependency was
+added. Text cells are quoted, embedded quotes doubled, rows use CRLF, and
+formula-like starts are neutralized.
+
+114 default tests, lint and production build/TypeScript passed. The rollback-only
+export DB suite passed, covering active/archived items, duplicate location names,
+zero balances, receipt/issue/transfer/adjustment sums, exact fractional values,
+CSV output and post-rollback absence. Anonymous `/stock/export` returned 307 to
+`/login`. Authenticated browser download/spreadsheet opening, deployment and commit
+remain pending.
+
+### Correction during verification
+
+The first production build failed because `export const dynamic = "force-dynamic"`
+is incompatible with the project's Cache Components configuration. Removed that
+segment config; the route is already dynamic through the session/header read. The
+next build passed and listed `/stock/export` as a dynamic route.
+
+## Implement CSV imports
+
+### Prompt and approved scope
+
+> > Implement item CSV import, then bulk stock receipt import, both with per-row
+> > results and the existing item/movement services.
+>
+> implement
+
+Chose row-at-a-time imports so a bad row does not discard valid rows, while each
+row remains atomic. Reused `changeItem` and `recordMovement` rather than inserting
+items or movements directly. No schema or migration was needed.
+
+### Result
+
+Added the shared CSV parser/upload guards, item import and receipt import services,
+guarded Server Actions and result pages at `/manager/items/import` and
+`/stock/import`, plus links from the items and stock pages. Item import matches
+categories by case-insensitive name and never updates an existing SKU. Receipt
+import resolves ambiguous location names with `location_id` and derives stable
+request IDs from a frozen page-session ID so retrying the same form replays instead
+of duplicating receipts.
+
+### Failed runs and corrections
+
+- The first unit run failed because the receipt test fixture gave every location
+  the same name, so the “unique name” case was actually ambiguous. Split the
+  fixture into unique Warehouse/Store locations plus a separate duplicate pair.
+- The empty-row fixture used `,,,` (4 columns) instead of `,,,,,` (6 columns), so it
+  failed the column-count check before the empty-row check. Corrected the fixture.
+- The DB test asserted an archived row's message before noticing that ambiguous
+  location resolution runs first; moved the archived row to the unique Warehouse
+  name and tested ambiguity with a dedicated Depot pair.
+- `findUniqueOrThrow({ where: { sku } })` failed because SKU is only unique by a SQL
+  case-insensitive index, not a Prisma unique field. Switched to `findFirstOrThrow`.
+- TypeScript rejected indexing `flatten().fieldErrors` from `strictObject`; cast the
+  field-error map to `Record<string, string[] | undefined>`.
+- The receipt form originally used the server-generated import ID prop directly.
+  Because the action revalidates the root layout, a re-render could replace the ID
+  and defeat replay protection. Froze it with `useState` on first mount.
+
+### Verification
+
+124 default tests, lint, `tsc --noEmit` and the production build passed. The new
+`pnpm test:db:import` isolated-schema suite passed, covering staff/inactive denial,
+duplicate SKU, invalid reorder, unknown category, creation events, exact balances,
+ambiguous location names, archived rejection, staff assignment failure, replay with
+one movement, and no writes from invalid files. Anonymous production-mode requests
+to both import pages streamed a redirect to `/login`. Authenticated browser uploads,
+deployment and commit remain pending.

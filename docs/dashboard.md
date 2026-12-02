@@ -94,4 +94,5 @@ Known limits and pending checks:
   an item's unit does not reconstruct historical units.
 - The current stock tables intentionally show active inventory only; archived stock
   remains in history and activity metrics.
-- CSV import/export (requirement 7) remains the main unbuilt functional requirement.
+- CSV item import, bulk receipt import and the stock export are implemented;
+  authenticated browser upload/download remains pending.

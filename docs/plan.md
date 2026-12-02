@@ -1,6 +1,35 @@
 # Plan
 
-## Current step — inventory dashboard (requirement 8)
+## Stock-detail pg overlap warning
+
+- Replaced movement-history multi-relation `include` with explicit sequential
+  movement, recorder and location batches in `lib/stock/read-history.ts`.
+  Pagination, ordering and the repeatable-read snapshot remain unchanged.
+- Two regression tests check non-overlap, relation mapping (including duplicate
+  location names and transfers), and empty history. All 126 unit tests and the
+  production build passed. Authenticated browser warning recheck remains pending.
+
+## Current step — CSV import and export implemented (requirement 7)
+
+- Implemented all three requirement 7 slices: manager item CSV import at
+  `/manager/items/import`, active-user bulk receipt import at `/stock/import`, and
+  the existing stock export at `/stock/export`.
+- Imports parse RFC 4180-style CSV with a 512 KB/1,000-row limit, return row-numbered
+  results, and continue after failed rows. Each row uses the existing `changeItem`
+  or `recordMovement` service, so validation, permissions, archive checks, audit
+  events and ledger rules are shared with the forms.
+- Item import never updates existing SKUs. Receipt import resolves ambiguous
+  location names with `location_id` and replays retries of the same form session
+  instead of duplicating receipts.
+- 124 default tests, lint, TypeScript, production build, the isolated-schema import
+  DB suite and the rollback-only export DB suite passed. Anonymous production-mode
+  requests to both import pages and the export streamed a login redirect.
+- Authenticated browser upload/download, spreadsheet opening, deployment and commit
+  remain pending.
+
+## CSV stock export — implemented (requirement 7, first slice)
+
+## Inventory dashboard — implemented (requirement 8)
 
 - Owner approved Asia/Kolkata time, Monday weeks, active-only stock/low metrics,
   dismissed alerts included in true low stock, archived activity, eight weeks and
@@ -22,8 +51,8 @@
 - Owner's signed-in browser then reported an SVG `<title>` hydration mismatch.
   React 19 hoists title metadata; the chart now uses `aria-label`/`desc` and its
   exact table. Tests, lint and build passed again after the fix.
-- No commit or deployment. Next: owner rechecks the signed-in dashboard; then CSV
-  import/export (requirement 7) is the main remaining functional requirement.
+- No commit or deployment. Next: owner rechecks the signed-in dashboard; the CSV
+  stock export is now implemented, with item/receipt imports remaining.
 
 ## Persistent low-stock alerts — implemented (requirement 10)
 
@@ -44,8 +73,9 @@
 - Authenticated browser badge/dismiss/reload/recovery checks remain manual, and
   production app code is not deployed by the assistant. Restart dev server; avoid
   production mutations on old app versions until updated episode hooks are deployed.
-- No commit or deployment. The dashboard slice was implemented next; CSV
-  import/export remains the main unbuilt functional requirement.
+- No commit or deployment. The dashboard and CSV import/export were implemented
+  next; all ten functional goals now have an implementation, with authenticated
+  browser checks, deployment and submission remaining.
 
 ## Demo catalogue — approved and added
 

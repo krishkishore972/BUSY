@@ -17,7 +17,9 @@
     "test:db:stock": "tsx --test tests/stock-database.test.mts",
     "test:db:discovery": "tsx --test tests/item-discovery-database.test.mts",
     "test:db:alerts": "tsx --test tests/alerts-database.test.mts",
-    "test:db:dashboard": "tsx --test tests/dashboard-database.test.mts"
+    "test:db:dashboard": "tsx --test tests/dashboard-database.test.mts",
+    "test:db:export": "tsx --test tests/stock-export-database.test.mts",
+    "test:db:import": "tsx --test tests/csv-import-database.test.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

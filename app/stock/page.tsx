@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { getStockItems } from "@/app/lib/stock";
 import { ItemDiscoveryForm } from "@/components/items/discovery-form";
 import { itemDiscoveryHref } from "@/lib/validations/item-discovery";
@@ -12,7 +13,20 @@ async function StockContent({ searchParams }: Props) {
     ? locations.find((location) => location.id === result.filters.locationId) : null;
   return <section className="mx-auto max-w-6xl space-y-6 p-6 sm:p-10">
     <Link href="/" className="underline">Back to home</Link>
-    <h1 className="text-3xl font-semibold">Stock and movements</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-3xl font-semibold">Stock and movements</h1>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" nativeButton={false} render={<Link href="/stock/import" />}>
+          Import receipts CSV
+        </Button>
+        <Button nativeButton={false} render={<Link href="/stock/export" prefetch={false} />}>
+          Download stock CSV
+        </Button>
+      </div>
+    </div>
+    <p className="text-sm text-muted-foreground">
+      The export includes every item and location, including archived items and zero balances.
+    </p>
     {errors && <p role="alert">Check the filters below. Results are not shown until invalid selections are corrected.</p>}
     <ItemDiscoveryForm values={values} errors={errors} categories={categories} locations={locations} />
     {result && <>

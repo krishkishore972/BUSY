@@ -112,6 +112,16 @@ changes. Preserve the assignment text.
   items; no location means global totals. This owner-approved view scope is NOT
   future global alert semantics. Preserve parameterized SQL and allowlisted sorts.
   `pnpm test:db:discovery` is explicit and rollback-only. No migration was needed.
+- Dashboard (requirement 8) is implemented on `/` with an Asia/Kolkata/Monday
+  reporting window, a captured clock, five sequential repeatable-read queries,
+  exact-string aggregation, unit-separated category/location tables and
+  server-rendered SVG charts. See `docs/dashboard.md`.
+- CSV requirement 7 is implemented: manager item import at `/manager/items/import`,
+  bulk receipt import at `/stock/import`, and full item-by-location export at
+  `/stock/export`. Imports are row-at-a-time through `changeItem`/`recordMovement`
+  with per-row results; receipt retries replay via deterministic request IDs. See
+  `docs/csv.md`. `pnpm test:db:import` uses an isolated schema; `test:db:export`
+  is rollback-only. Authenticated browser uploads/downloads remain pending.
 - Stock ledger is implemented in `lib/stock/record-movement.ts` and `/stock`, with
   migration `20261201000100_stock_ledger` applied to the configured app/public
   database after explicit owner approval. Confirm future production migrations; see

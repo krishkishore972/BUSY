@@ -1,0 +1,6 @@
+sku,name,description,unit_of_measure,reorder_level,category
+SAMPLE-CABLE-001,USB-C cable 2 m,"USB-C to USB-C, 2 metres",pieces,10,Electronics
+SAMPLE-MOUSE-001,Wireless mouse,2.4 GHz wireless mouse,pieces,8,Electronics
+SAMPLE-PAPER-001,A4 paper ream,500 sheets per ream,reams,15,Demo — Office Supplies
+SAMPLE-PEN-001,Blue ballpoint pen,Box of 50 pens,boxes,5,Demo — Office Supplies
+SAMPLE-TAPE-001,Packing tape 48 mm,Clear packing tape,rolls,12,Demo — Packaging

@@ -2,7 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { prisma } from "./prisma";
 import { requireActiveUser } from "./session";
-import { readPage } from "@/lib/pagination";
+import { readMovementHistory } from "@/lib/stock/read-history";
 import { itemIdSchema } from "@/lib/validations/items";
 import { unitsToQuantity } from "@/lib/validations/stock";
 import { readStockBalances } from "@/lib/stock/balances";
@@ -48,16 +48,7 @@ export async function getStockItem(id: string, requestedPage: unknown, requested
     const positions = locations.map((location) => ({
       ...location, quantity: unitsToQuantity(balances.get(location.id) ?? BigInt(0)),
     }));
-    const history = await readPage(requestedPage, {
-      count: () => tx.stockMovement.count({ where: { itemId: id } }),
-      findPage: (skip, take) => tx.stockMovement.findMany({
-        where: { itemId: id }, skip, take, orderBy: [{ recordedAt: "asc" }, { id: "asc" }],
-        include: {
-          recordedBy: { select: { name: true } }, location: { select: { name: true } },
-          source: { select: { name: true } }, destination: { select: { name: true } },
-        },
-      }),
-    });
+    const history = await readMovementHistory(tx, id, requestedPage);
     const audit = await readItemTimeline(tx, id, requestedAuditPage);
     return { item, positions, choices, audit, history: {
       ...history, rows: history.rows.map((row) => ({ ...row, quantity: row.quantity.toString() })),

@@ -298,3 +298,52 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
   dismissal/archive semantics, exact mixed-unit balances, zero weeks and aggregate
   precision. Anonymous production-mode redirect checks passed; authenticated
   browser review and deployment remain pending.
+
+## Decision 26 — Full item-by-location CSV export with safe text cells
+
+- **Chose:** a read-only, unfiltered `/stock/export` download containing every item
+  and location, including archived items and zero balances. Rows carry item/location
+  UUIDs because location names are not unique. Quantities are exact normalized
+  decimal strings derived from the ledger. Text cells are quoted; formula-like
+  starts are prefixed with an apostrophe.
+- **Rejected:** exporting only active items or only non-zero balances, combining
+  units, reusing the browser's current filter state, CSV via client-side table
+  scraping, and persisting an export/balance snapshot.
+- **Why:** the requirement asks for the current stock position, not the visible
+  catalogue page. A full matrix avoids silently omitting zero or archived stock,
+  and IDs prevent duplicate location names from making rows ambiguous. Server-side
+  generation keeps permissions and exact ledger semantics authoritative.
+- **Trade-offs:** the full matrix grows with items × locations and is materialized
+  in memory. Very large catalogues may need streaming or a bounded export policy.
+  Import is a separate slice (Decision 27).
+- **Evidence:** 124 default tests, lint/TypeScript/build and the rollback-only
+  export DB suite passed. Anonymous `/stock/export` streamed a login redirect.
+  Authenticated download/spreadsheet verification and deployment remain pending.
+
+## Decision 27 — Row-at-a-time CSV imports through the existing domain services
+
+- **Chose:** process each CSV row in its own transaction and return a row-numbered
+  result, keeping earlier successful rows when later rows fail. Item import calls
+  `changeItem`; receipt import calls `recordMovement`. Item import is create-only
+  and matches categories by case-insensitive name. Receipt import matches SKU and
+  location names case-insensitively, requires `location_id` when names are
+  ambiguous, and derives a request key from a frozen page-session ID, row number
+  and payload so retrying the same form replays.
+- **Rejected:** one all-or-nothing transaction for the file (it would discard valid
+  rows), direct bulk inserts (they would bypass permissions, audit events, locking
+  and low-stock synchronization), auto-creating missing categories, updating items
+  on SKU match, and trusting client-supplied actor/role data.
+- **Why:** the requirement explicitly asks to import every valid row and report
+  each failure. Reusing the domain services keeps imports, forms and future paths
+  on one set of validation, authorization, archive and ledger rules. Per-row
+  transactions make a failed row leave no partial write.
+- **Trade-offs:** processing is sequential and capped at 1,000 rows, so large files
+  may approach serverless time limits. There is no resumable batch history or
+  dry-run. A page reload starts a new receipt import session; explicit
+  `request_id` values are needed to deduplicate across reloads.
+- **Evidence:** 124 default tests and the isolated-schema import DB suite passed.
+  The suite committed real item/receipt rows and covered manager/staff denial,
+  duplicate SKUs, unknown categories, archived items, ambiguous location names,
+  exact balances, per-row continuation, replay with one movement, and no writes
+  from structurally invalid files. Anonymous import requests streamed to `/login`.
+  Authenticated browser uploads remain pending.
