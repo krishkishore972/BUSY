@@ -1,6 +1,31 @@
 # Plan
 
-## Current step — persistent low-stock alerts (requirement 10)
+## Current step — inventory dashboard (requirement 8)
+
+- Owner approved Asia/Kolkata time, Monday weeks, active-only stock/low metrics,
+  dismissed alerts included in true low stock, archived activity, eight weeks and
+  exact-unit-separated stock/charts. Documented acceptance in `docs/dashboard.md`
+  before coding.
+- Replaced the protected home content with a dashboard while preserving identity,
+  logout, stock navigation and manager tools. Added IST reporting-window SQL, five
+  sequential repeatable-read report queries, exact-string aggregation, cards,
+  category/location tables and server SVG charts per unit. No schema, migration or
+  dependency.
+- 110 default tests, lint, production build/TypeScript and the rollback-only
+  dashboard DB suite passed. The DB suite used a non-UTC session and fixed clocks
+  for IST midnight/Sunday/Monday/year boundaries, transfer/distinct-item counting,
+  dismissal/archive semantics, mixed units, zero weeks and precision; all synthetic
+  rows were verified absent after rollback.
+- Anonymous production-mode `/`, `/login` and `/alerts` checks showed the guarded
+  login flow and no dashboard data. Authenticated browser review, live deployment
+  and large-data performance measurement remain pending. No real inventory changed.
+- Owner's signed-in browser then reported an SVG `<title>` hydration mismatch.
+  React 19 hoists title metadata; the chart now uses `aria-label`/`desc` and its
+  exact table. Tests, lint and build passed again after the fix.
+- No commit or deployment. Next: owner rechecks the signed-in dashboard; then CSV
+  import/export (requirement 7) is the main remaining functional requirement.
+
+## Persistent low-stock alerts — implemented (requirement 10)
 
 - Owner approved excluding archived items, shared dismissal, immediate reorder
   reevaluation and fresh restore episodes. Documented acceptance before coding in
@@ -19,8 +44,8 @@
 - Authenticated browser badge/dismiss/reload/recovery checks remain manual, and
   production app code is not deployed by the assistant. Restart dev server; avoid
   production mutations on old app versions until updated episode hooks are deployed.
-- No dashboard/CSV/email or commit. Next: owner verifies alerts; then dashboard
-  and CSV import/export remain the main functional requirements.
+- No commit or deployment. The dashboard slice was implemented next; CSV
+  import/export remains the main unbuilt functional requirement.
 
 ## Demo catalogue — approved and added
 

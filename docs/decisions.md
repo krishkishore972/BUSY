@@ -270,3 +270,31 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Evidence:** 104 tests, isolated-schema backfill/lifecycle/concurrency/rollback/
   fresh-client tests, existing stock concurrency suite and four post-migration
   rollback DB suites passed. Browser verification remains pending.
+
+## Decision 25 — Derive dashboard reports in PostgreSQL with unit-separated snapshots
+
+- **Owner approved:** Asia/Kolkata business time, Monday week starts, active-only
+  stock/low-stock metrics, dismissed alerts still counted as low, archived history
+  in activity, current week plus seven previous weeks, and separate totals/charts
+  per exact unit label.
+- **Chose:** one repeatable-read report transaction with a captured clock and five
+  sequential parameterized queries. Headlines derive from the immutable ledger;
+  current category/location stock uses active items only; weekly receipt/issue
+  series are zero-filled per observed unit. Exact `numeric` output stays as strings
+  and only bounded SVG bar heights convert to Number.
+- **Rejected:** a persisted balance/dashboard table, browser-side aggregation,
+  combining incompatible units, visible-alert counts as the low-stock metric,
+  parallel queries on the transaction's single pg connection, and JS Date
+  round-tripping for SQL boundaries.
+- **Why:** the report must agree with the ledger and alert semantics, survive
+  restarts, avoid mixed-unit lies, and remain safe for exact decimals. A captured
+  clock keeps every headline/chart boundary consistent within one snapshot.
+- **Trade-offs:** sequential queries are simpler and avoid pg overlap warnings but
+  are not parallel; ledger aggregation and eight-week scans may need measurement/
+  index work at larger scale. Historical volumes use current item unit labels.
+- **Evidence:** 110 default tests, lint/build/TypeScript and the rollback-only
+  dashboard DB suite passed. The DB suite used a non-UTC session and covered IST
+  midnight/Sunday/Monday/year boundaries, transfer counting, distinct items,
+  dismissal/archive semantics, exact mixed-unit balances, zero weeks and aggregate
+  precision. Anonymous production-mode redirect checks passed; authenticated
+  browser review and deployment remain pending.

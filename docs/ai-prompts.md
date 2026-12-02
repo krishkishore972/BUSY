@@ -830,3 +830,46 @@ SQL protections. Four post-migration rollback DB suites passed. No existing item
 movements changed or test data retained. No app deployment/commit; authenticated
 browser verification remains pending. Warned that production needs updated service
 hooks before more stock mutations. No failed verification run in this slice.
+
+## Implement the requirement 8 inventory dashboard
+
+### Prompt and approved rules
+
+Asked how to interpret the dashboard requirements before coding. Owner chose
+**Asia/Kolkata** time, **Monday** week starts, active-only stock/low-stock metrics,
+dismissed alerts included in true low-stock counts, archived history in activity,
+the current week plus seven previous weeks, and separate stock totals/charts per
+exact unit label with no implicit conversion.
+
+### Result and verification
+
+Documented acceptance in `docs/dashboard.md`, then added IST reporting-window SQL,
+a five-query sequential repeatable-read report helper, a guarded server entry point,
+dashboard cards/tables and server-rendered SVG charts per unit. The existing home
+identity, logout, stock link and manager tools remain. No schema, migration or
+dependency was added.
+
+110 default tests, lint and production build/TypeScript passed. The new rollback-only
+dashboard DB suite passed with a deliberately non-UTC session, covering IST midnight/
+Sunday/Monday/year boundaries, transfer and distinct-item counting, dismissed/archived
+semantics, exact mixed-unit stock, zero weeks and aggregate precision; all synthetic
+rows were verified absent afterward. Anonymous production-mode access checks showed
+the login flow and no dashboard data. Authenticated browser review, deployment and
+large-data performance measurement remain pending. No real inventory changed, and
+no commit was made.
+
+### Corrections during verification
+
+The first DB run exposed raw Date parameter/serialization shifts under a non-UTC
+session; boundaries now bind and return explicit UTC ISO strings. A later run
+exposed a PostgreSQL GROUP BY error from repeating a bound timezone expression;
+the query now groups its selected expressions. The test's own direct movement
+inserts also needed explicit offset strings to avoid adapter Date shifting. These
+were real failed runs and were fixed before the final pass.
+
+After the owner opened the signed-in dashboard, React reported a hydration
+mismatch at the chart's SVG `<title>`. React 19 treats `<title>` as document
+metadata and hoists it, so the server/client trees disagreed. Replaced the SVG
+`<title>` and per-bar titles with `aria-label`/`desc` and the existing exact-value
+table. 110 tests, lint and production build/TypeScript passed after the fix;
+authenticated browser re-verification remains pending.

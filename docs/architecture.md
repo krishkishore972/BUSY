@@ -1,5 +1,41 @@
 # Architecture
 
+## Inventory dashboard — requirement 8
+
+```text
+Active user -> / (Suspense)
+  -> requireActiveUser -> captured clock
+  -> one repeatable-read PostgreSQL transaction
+  -> window query (Asia/Kolkata day/Monday boundaries + eight week slots)
+  -> sequential headline / category / location / weekly queries
+  -> exact decimal strings + bounded SVG coordinates
+  -> shared cards, unit-separated tables and server-rendered charts
+```
+
+The existing home page remains the dashboard, so identity, logout, stock navigation
+and manager tools are preserved. Anonymous requests still stream to `/login`; the
+dashboard query runs only after the active-user guard. The report uses one captured
+clock and one snapshot. Queries run sequentially because an interactive Prisma
+transaction holds one pg connection.
+
+Headline counts use active items for catalogue/low-stock totals and all ledger rows
+for today/week activity. "Distinct items" is `COUNT(DISTINCT itemId)`; a one-row
+transfer contributes one operation. Windows are lower-inclusive and report-time
+exclusive, so future rows are excluded. Low stock includes dismissed episodes
+because it is a true quantity calculation, not a visible-alert count.
+
+Current category/location stock is derived from active items and all committed
+ledger rows in the snapshot. Transfers net to zero globally and move quantity
+between locations; adjustments are signed. Category and location rows retain exact
+unit labels and never add incompatible units. Empty/zero reference groups are
+labelled honestly. Charts include receipt/issue quantities only and show the current
+week plus seven previous Monday-based weeks, zero-filled per unit.
+
+No dashboard/current-stock table, materialized balance or schema migration was
+added. See `docs/dashboard.md` for approved rules, test evidence and pending
+authenticated browser/performance checks. Requirement 7 CSV import/export remains
+the main unbuilt functional slice.
+
 ## Persistent global low-stock alerts
 
 ```text

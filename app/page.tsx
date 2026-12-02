@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { requireActiveUser } from "./lib/session";
+import { getDashboard } from "./lib/dashboard";
 import { LogoutForm } from "./logout-form";
+import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 
 async function SignedInHome() {
-  const user = await requireActiveUser();
+  const { user, report } = await getDashboard();
   return (
-    <section className="mx-auto max-w-3xl p-6 sm:p-10">
+    <section className="mx-auto w-full max-w-7xl p-6 sm:p-10">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Inventory &amp; Stock Control</h1>
         <LogoutForm />
@@ -40,6 +41,7 @@ async function SignedInHome() {
       <p className="mt-8 text-sm">
         Record stock movements above. Managers also maintain items, locations, and staff access.
       </p>
+      <DashboardOverview report={report} />
     </section>
   );
 }
@@ -47,7 +49,7 @@ async function SignedInHome() {
 export default function Home() {
   return (
     <main>
-      <Suspense fallback={<p role="status" className="p-6">Checking your session…</p>}>
+      <Suspense fallback={<p role="status" className="p-6">Loading your dashboard…</p>}>
         <SignedInHome />
       </Suspense>
     </main>

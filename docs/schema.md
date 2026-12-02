@@ -1,5 +1,29 @@
 # Schema
 
+## Dashboard reads — no schema migration
+
+Requirement 8 reports are derived from the existing Item, Category, Location and
+StockMovement tables. No dashboard snapshot, current-stock column, materialized
+view or unit-conversion table was added. One repeatable-read transaction runs five
+sequential queries against a captured clock.
+
+- Headlines: active-item count, global at/below-reorder count, movements since IST
+  midnight, and distinct items since Monday. Low stock includes dismissed episodes;
+  activity includes archived-item history and counts a one-row transfer once.
+- Current stock: active items only, grouped by category+unit and location+unit.
+  Transfers net to zero globally and contribute outgoing/incoming effects at
+  locations; signed adjustments contribute to both. Exact `numeric` sums are
+  projected as text and never persisted.
+- History: receipt/issue quantities only for the current week plus seven previous
+  Monday-based weeks, cross-joined with all eight slots per observed unit. Empty
+  weeks show zero. Historical rows use the item's current unit label; no historical
+  unit snapshot exists.
+
+The timezone/week interpretation is resolved as Asia/Kolkata with Monday starts.
+At 100x data the ledger aggregations and report-time scans are the likely first
+costs; index/query optimization should follow measurement rather than introducing
+a mutable balance source.
+
 ## Demo catalogue data — no schema change
 
 Owner-approved manual seed added 4 clearly marked demo categories and 12 DEMO-
@@ -524,8 +548,9 @@ the agreed isolation/locking and validation strategy.
 
 ### Reporting, indexes, and 100x-data risks
 
-- No Dashboard or CurrentStock table. Derive metrics from Item/Category/Location
-  and StockMovement; count transfer operations once, not twice.
+- No Dashboard or CurrentStock table was added. Dashboard metrics are derived from
+  Item/Category/Location and StockMovement; a one-row transfer counts once as
+  activity and nets to zero globally.
 - Index Item category/archive fields, unique SKU, assignments by location,
   StockMovement `(itemId, recordedAt, id)`, location references, and reporting time/
   kind according to measured queries. ItemEvent `(itemId, createdAt, id)` supports
@@ -538,7 +563,8 @@ the agreed isolation/locking and validation strategy.
   offset pagination likely become expensive first. Plan query optimization and
   indexed predicates; do not introduce persisted on-hand totals against the brief.
 - Never add mixed-unit quantities (e.g. kg + pieces) into a misleading single total.
-  Define dashboard category/location volume grouping by unit before implementing.
+  Dashboard category/location stock and receipt/issue charts are grouped by exact
+  unit label; no implicit conversion is implemented.
 
 ### Decisions requiring owner review before implementation
 
@@ -548,7 +574,8 @@ the agreed isolation/locking and validation strategy.
 4. Whether issues/negative adjustments may take stock below zero.
 5. Location-filtered reorder semantics; global alerts always use all locations.
 6. Shared versus per-manager alert dismissal; initial stock/reorder/archive effects.
-7. Category/location retirement, unit changes, and business timezone/week boundary.
+7. Category/location retirement and unit-change history. Business timezone and week
+   boundary are resolved for the dashboard: Asia/Kolkata, Monday starts.
 8. Whether persisted import history/idempotency controls are in this release.
 
 The table list and fields above are candidate design choices, not authorization to
