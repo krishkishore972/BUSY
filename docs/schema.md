@@ -1,5 +1,14 @@
 # Schema
 
+## Demo catalogue data — no schema change
+
+Owner-approved manual seed added 4 clearly marked demo categories and 12 DEMO-
+items through existing services. Each new Item has one manager-attributed CREATED
+event; no stock movements, accounts or locations were added. No on-hand value
+was stored: the new items' zero stock is derived from an empty ledger.
+Rerun skips existing names/SKUs instead of overwriting them; read-only persistence/
+history checks passed. See `docs/demo-catalog.md`.
+
 ## Item discovery reads — no schema migration
 
 Requirement 6 now queries the existing Item/Category/Location/StockMovement tables.
@@ -28,9 +37,9 @@ Answer each of these, in your own words.
 ## Full database design — existing tables and proposed inventory schema
 
 **Status:** mixed implemented schema and design proposal. User, Session, Account,
-Verification, Location, LocationAssignment, Category, Item, ItemEvent, and
-StockMovement exist in `prisma/schema.prisma` and the configured app database.
-LowStockEpisode remains a proposal. The owner has
+Verification, Location, LocationAssignment, Category, Item, ItemEvent,
+StockMovement and LowStockEpisode exist in `prisma/schema.prisma` and the configured
+app database. The owner has
 reported successful manager login and staff creation; that is user-reported
 workflow evidence. Historical verification notes below describe earlier steps.
 The original design-only step made no database changes. The subsequent approved
@@ -50,11 +59,11 @@ location/assignment migration is recorded below.
 | Item / `item` | Implemented | Product catalogue, reorder threshold, archive status |
 | StockMovement / `stock_movement` | Implemented and migrated | Immutable receipt, issue, transfer, or adjustment |
 | ItemEvent / `item_event` | Implemented | Immutable creation, field-change, archive, and note timeline |
-| LowStockEpisode | Proposed | Low-stock lifecycle and dismissal state |
+| LowStockEpisode / `low_stock_episode` | Implemented and migrated | Global low-stock lifecycle and shared dismissal state |
 | ImportBatch | Optional | Persisted CSV import summary, only if resumable/history UX is approved |
 | ImportRowResult | Optional | Persisted per-row outcomes; not necessary for synchronous reports |
 
-There are **11 core tables: ten applied and one proposed**. Optional import
+There are **11 core tables, all applied**. Optional import
 tables are not required to satisfy per-row CSV feedback. Roles and movement kinds
 can be PostgreSQL enums, not separate tables. MVP unit of measure can be an Item
 field; a conversion/unit catalogue is optional later work.
@@ -398,21 +407,24 @@ Actor/time are server-derived, text is trimmed and limited to 2,000 characters,
 archived notes are permitted, and location assignment is not required for notes.
 Both detail views use the shared paginated timeline query and render plain text.
 
-### LowStockEpisode — dismissal belongs to a low-stock episode
+### LowStockEpisode — implemented, dismissal belongs to an episode
 
-| Column | Candidate PostgreSQL type | Purpose / rule |
+| Column | PostgreSQL type | Purpose / rule |
 | --- | --- | --- |
 | `id` | `uuid` PK | A distinct period of low stock |
 | `itemId` | `uuid` FK Item | Product |
-| `openedAt` | `timestamptz(3)` | Entered low-stock state |
-| `closedAt` | `timestamptz(3)`, nullable | Recovered above reorder |
+| `startedAt` | `timestamptz(3)`, default now | Entered low-stock state; service timestamps after locking |
+| `resolvedAt` | `timestamptz(3)`, nullable | Recovered above reorder or archived |
 | `dismissedAt` | `timestamptz(3)`, nullable | Manager dismissed this episode |
 | `dismissedById` | `uuid` FK User, nullable | Dismissing manager |
 
-Partial unique index on `itemId WHERE closedAt IS NULL` permits only one open
-episode per item. Require dismissal timestamp/actor to be both set or both null,
-and valid timestamp ordering. Proposed interpretation: dismissal is shared across
-managers; per-manager dismissal would need a separate join table and owner approval.
+SQL partial unique index on `itemId WHERE resolvedAt IS NULL` permits only one open
+episode per item. CHECK requires dismissal timestamp/actor both set or both null.
+Item and dismissing User references use restrictive delete/update FKs. Indexes cover
+item/start/id, resolved/dismissed/start/id and dismissing actor.
+Dismissal is shared across all users, as approved by the owner. Active staff may
+view but not dismiss. Server services derive actor/time; SQL does not enforce roles
+or timestamp ordering. No stock quantity is stored here.
 
 Example for reorder level 10:
 
@@ -425,7 +437,19 @@ Example for reorder level 10:
 Do not persist quantity in this table. Compute current quantity from movements.
 Recompute lifecycle transactionally with stock changes, not only when someone
 opens the alert page: otherwise a quick recovery-and-drop could be missed.
-Reorder changes, initial zero stock, and archiving need explicit behavior approval.
+Owner approved active items only, immediate reorder-level reevaluation, archive
+resolution and fresh low-stock episodes on restore. New zero-stock items are low
+even at reorder 0. Implemented `syncLowStockEpisode` participates in Item/ledger
+transactions under actor -> item locks; dismissed open episodes are retained.
+
+Migration `20261201000200_low_stock_alerts` is applied after explicit approval.
+Backfill initializes current active low items using exact global stock, holding
+item/ledger table locks for consistency; no earlier crossings are invented.
+Read-only verification found 13 low items/13 open visible episodes, no mismatches.
+All seven migrations are applied and Prisma diff is clean; direct metadata checks
+verified SQL-only protections. Isolated-schema tests covered lifecycle, concurrent
+stale dismissals, persistence, constraints and atomic rollback. See
+`docs/low-stock-alerts.md` for rollout/browser gates and administrative bypass limits.
 
 ### Optional ImportBatch / ImportRowResult
 

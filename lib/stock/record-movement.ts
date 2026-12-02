@@ -2,6 +2,7 @@ import type { PrismaClient, StockMovement } from "../../generated/prisma/client.
 import { movementSchema, quantityUnits, type MovementInput } from "../validations/stock.ts";
 import { readStockBalances } from "./balances.ts";
 import { StockError } from "./errors.ts";
+import { syncLowStockEpisode } from "../alerts/episodes.ts";
 
 function replay(existing: StockMovement, actorId: string, input: MovementInput) {
   if (existing.recordedById !== actorId || existing.itemId !== input.itemId
@@ -55,6 +56,7 @@ export async function recordMovement(prisma: PrismaClient, actorId: string, untr
           data: { ...input, recordedById: actorId, recordedAt: new Date() },
           select: { id: true, itemId: true },
         });
+        await syncLowStockEpisode(tx, input.itemId);
         return { ...movement, replayed: false };
       }, { isolationLevel: "ReadCommitted", maxWait: 10_000, timeout: 30_000 });
     } catch (error) {

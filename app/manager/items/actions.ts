@@ -18,6 +18,7 @@ async function perform(operation: ItemCommand["operation"], formData: FormData) 
     revalidatePath(`/manager/items/${state.savedId}`);
     revalidatePath("/stock");
     revalidatePath(`/stock/${state.savedId}`);
+    revalidatePath("/", "layout");
     if (operation === "create") redirect(`/manager/items/${state.savedId}`);
   }
   return state;

@@ -87,6 +87,23 @@ changes. Preserve the assignment text.
   See `docs/items.md` for normalization, archive/no-op policy and browser gaps.
 - Shared page-of-20 pagination lives in `lib/pagination.ts`; old location helper
   exports are compatibility aliases. Preserve consistent server-side page reads.
+- Global low-stock alerts are implemented at `/alerts` with root-navigation count.
+  `20261201000200_low_stock_alerts` is applied after explicit owner approval and
+  backfills current active low-stock items. See `docs/low-stock-alerts.md`.
+  All active users read; only active managers dismiss, shared across everyone.
+  Item/reorder/archive/restore and stock mutations call `syncLowStockEpisode`
+  inside the SAME actor -> item locked transaction. Never sync on a read.
+  Recovery resolves; a later drop opens a fresh episode. Archive resolves; restoring
+  low stock opens fresh. Dismiss a specific episode UUID, not just an item ID.
+  Preserve SQL-only one-open partial unique index and dismissal-pair CHECK.
+  `pnpm test:db:alerts` uses/removes an isolated synthetic schema, never public data.
+  Stock/item services require this migration; production app code rollout and
+  authenticated alert browser verification remain separate steps.
+- `pnpm seed:demo` manually adds the approved demo catalogue (4 Demo categories/
+  12 DEMO- SKUs) through existing manager services, including CREATED item events.
+  Never auto-run on build/deploy. It skips existing case-insensitive names/SKUs
+  without updates; no accounts, locations or movements. Requires one active
+  manager or explicit DEMO_MANAGER_ID. See `docs/demo-catalog.md`.
 - Requirement 6 item discovery is implemented on shared `/stock`, via guarded
   `app/lib/stock.ts`, `lib/items/discovery.ts` and shared validation/URL helpers.
   Search name/SKU literally; category/location/status/low-stock filters; numeric

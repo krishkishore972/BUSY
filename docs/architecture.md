@@ -1,5 +1,47 @@
 # Architecture
 
+## Persistent global low-stock alerts
+
+```text
+Item create/reorder/archive/restore OR record stock movement
+  -> actor -> item lock in READ COMMITTED mutation transaction
+  -> item/audit or movement write
+  -> exact global stock -> synchronize open episode -> commit all / rollback all
+
+Active user -> /alerts + root navigation
+  -> read-only visible episode count/page (open, undismissed, active item)
+  -> batched exact global quantities for displayed items (repeatable read)
+
+Manager dismissal Server Action -> fresh role/status check -> actor/item lock
+  -> expected episode UUID -> stale/repeat check -> shared dismissal
+  -> root layout + alerts revalidation
+```
+
+LowStockEpisode persists threshold periods and dismissal across requests/restarts,
+not mutable stock. Partial unique index permits one unresolved episode per item.
+Reads never generate episodes, so a dismissed-low item stays hidden. Recovery
+closes its episode at write time; subsequent low stock opens a new one even when
+no alert page was visited in between. Reorder crossings are immediate; archive
+resolves and restore reevaluates. All thresholds use global totals, unlike the
+catalogue's approved location-scoped filter.
+
+Migration `20261201000200_low_stock_alerts` was tested in isolated schemas, then
+applied to the configured database after explicit approval. It initializes current
+low items once without modifying inventory. Initially verified 13 matching episodes.
+Shared root nav is under Suspense and hides private counts from guests; query
+failure shows Unavailable instead of zero. See `docs/low-stock-alerts.md` for tests,
+pending browser/production-code rollout and direct-SQL limits.
+
+## Manual add-only demo catalogue
+
+`pnpm seed:demo` runs lib/demo fixtures/orchestration through the existing guarded
+category/item services. Existing case-insensitive names/SKUs are skipped; no update
+or deletion path is provided. Item creation still writes CREATED history atomically.
+One active manager is required, or an explicit DEMO_MANAGER_ID when ambiguous.
+This is a manual operator action, not a public API or install/build/deploy hook.
+The owner approved and retained 4 categories/12 demo items; their stock starts at
+zero with no movements. See `docs/demo-catalog.md` for rerun behavior and limits.
+
 ## Shared server-side item discovery
 
 ```text

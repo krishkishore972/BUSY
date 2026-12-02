@@ -17,6 +17,7 @@ export async function recordMovementAction(_previous: MovementState, formData: F
   if (result.savedItemId) {
     revalidatePath(`/stock/${result.savedItemId}`);
     revalidatePath("/stock");
+    revalidatePath("/", "layout");
   }
   // Don't expose internal routing metadata as form state.
   return { values: result.values, errors: result.errors, error: result.error, message: result.message };

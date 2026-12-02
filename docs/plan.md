@@ -1,5 +1,40 @@
 # Plan
 
+## Current step — persistent low-stock alerts (requirement 10)
+
+- Owner approved excluding archived items, shared dismissal, immediate reorder
+  reevaluation and fresh restore episodes. Documented acceptance before coding in
+  `docs/low-stock-alerts.md`.
+- Added LowStockEpisode model/migration, global stock/lifecycle helpers, transactional
+  hooks in item/movement services, manager dismissal service/action/form, paged
+  `/alerts`, and shared root-navigation count with honest error state.
+- 104 isolated tests, lint/build/TypeScript and anonymous alert HTTP checks passed.
+  New isolated-schema alert suite passed twice; stock concurrency suite also
+  passed with new hooks. Test schemas removed, no test inventory retained.
+- After explicit **Apply migration now** approval and continuation, applied the
+  sole pending migration and regenerated client. All seven migrations applied,
+  schema diff clean; metadata/backfill checks found 13 low/13 matching episodes.
+  Existing Item/StockMovement records were not modified.
+- Post-migration rollback-only item/history/catalogue/discovery suites passed.
+- Authenticated browser badge/dismiss/reload/recovery checks remain manual, and
+  production app code is not deployed by the assistant. Restart dev server; avoid
+  production mutations on old app versions until updated episode hooks are deployed.
+- No dashboard/CSV/email or commit. Next: owner verifies alerts; then dashboard
+  and CSV import/export remain the main functional requirements.
+
+## Demo catalogue — approved and added
+
+- Owner requested dummy categories/items and explicitly approved the configured
+  database write. Added add-only fixtures/script and three isolated tests.
+- 95 default tests, lint and production build/TypeScript passed before execution.
+- First seed created 4 Demo categories and 12 DEMO- items with creation history;
+  second seed created nothing and skipped all fixtures.
+- Read-only verification confirmed persisted items/categories, one manager-
+  attributed CREATED event per item, and no new stock movements. Existing records
+  left alone. Demo data intentionally retained; no accounts/locations/migration.
+- No deployment or commit. Next: refresh `/stock`, search Demo and try the existing
+  filters; choose a separate required feature when ready.
+
 ## Current step — requirement 6 server-side item discovery
 
 - Owner requested implementation and explicitly chose location-specific stock/

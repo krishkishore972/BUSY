@@ -249,3 +249,24 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
   current item page is sent. No schema/index migration without evidence of need.
 - **Evidence:** 92 tests, rollback-only discovery database checks, lint/build and
   anonymous HTTP checks passed. Authenticated browser discovery remains pending.
+
+## Decision 24 — Persist global low-stock episodes at mutation time
+
+- **Owner approved:** Exclude archived items, shared manager dismissal, immediate
+  reorder-threshold crossing behavior, and fresh episodes when restoring low stock.
+- **Chose:** LowStockEpisode rows (start/resolve/dismiss/actor), one-open partial
+  unique index and paired dismissal CHECK. Mutations synchronize lifecycle in the
+  same transaction under actor -> item locks; reads never create/reset episodes.
+- **Rejected:** A boolean dismissed flag on Item, read-time reconciliation alone,
+  per-manager dismissal, cached mutable balances and location-scoped alert totals.
+- **Why:** A recovery/drop between page visits must still produce a fresh alert,
+  and dismissals must survive restarts. Exact global ledger totals exclude transfers'
+  net-zero effect. Stale forms identify an old episode, not whichever is current.
+- **Rollout:** Additive migration backfills current active low stock under table
+  locks without fabricating past episodes. Owner explicitly approved application;
+  applied and verified 13 matching current episodes. Updated app services must be
+  deployed before further production mutations; arbitrary old/direct writers bypass
+  lifecycle hooks. No automatic app deployment.
+- **Evidence:** 104 tests, isolated-schema backfill/lifecycle/concurrency/rollback/
+  fresh-client tests, existing stock concurrency suite and four post-migration
+  rollback DB suites passed. Browser verification remains pending.

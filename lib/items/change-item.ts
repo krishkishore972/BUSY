@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
 import { managerAccessError } from "../authorization.ts";
 import { canonicalDecimal, itemFields, itemIdSchema, itemSchema, type ItemInput } from "../validations/items.ts";
 import { ItemError } from "./errors.ts";
+import { syncLowStockEpisode } from "../alerts/episodes.ts";
 
 export type ItemCommand =
   | { operation: "create"; input: ItemInput }
@@ -25,6 +26,7 @@ export async function changeItem(prisma: PrismaClient, actorId: string, command:
         await tx.itemEvent.create({
           data: { itemId: item.id, actorId, kind: "CREATED", newValue: values, createdAt: new Date() },
         });
+        await syncLowStockEpisode(tx, item.id);
         return { id: item.id, changed: true };
       }
       if (command.operation === "create") throw new Error("Missing validated values.");
@@ -45,6 +47,7 @@ export async function changeItem(prisma: PrismaClient, actorId: string, command:
             oldValue: previous[field], newValue: values[field], createdAt,
           })),
         });
+        if (changes.includes("reorderLevel")) await syncLowStockEpisode(tx, item.id);
       } else {
         const archive = command.operation === "archive";
         if (archive === (item.archivedAt !== null)) return { id: item.id, changed: false };
@@ -58,9 +61,10 @@ export async function changeItem(prisma: PrismaClient, actorId: string, command:
             createdAt: new Date(),
           },
         });
+        await syncLowStockEpisode(tx, item.id);
       }
       return { id: item.id, changed: true };
-    }, { maxWait: 10_000, timeout: 30_000 });
+    }, { isolationLevel: "ReadCommitted", maxWait: 10_000, timeout: 30_000 });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error) {
       if (error.code === "P2002") throw new ItemError("DUPLICATE");

@@ -769,3 +769,64 @@ all movement effects, zeros/equality, stale selections, combined filters, numeri
 ordering and stable counts/pages. No migration/dependency/data changes, retained
 test rows, deployment or commit. Authenticated browser filtering remains pending.
 No failed verification run occurred in this slice.
+
+## Add dummy categories and items
+
+### Prompt and approval
+
+> can you add some dummy categories and items
+
+Asked whether to write a clearly marked 4-category/12-item demo set to the
+configured database or only prepare a script, with zero initial stock and no
+movements/accounts. Owner selected:
+
+> Add to configured database
+
+### Result and verification
+
+Added stable Demo/DEMO- fixtures, add-only orchestration, manual seed script and
+three fixture/rerun/failure tests. Existing case-insensitive names/SKUs are skipped,
+never overwritten; existing item service creates audit history. Requires exactly
+one active manager or an explicit actor selection. Never auto-run in build/deploy.
+
+95 tests, lint and production build/TypeScript passed. First `pnpm seed:demo`
+created 4 categories/12 items; rerun created nothing and skipped all 4/12.
+Read-only checks confirmed active records, expected categories/reorder levels,
+exactly one manager-attributed CREATED event each, and no stock movements. Demo
+rows intentionally retained with owner approval; existing data/accounts/locations
+were not changed. No migration/deployment/commit.
+
+## Implement persistent low-stock alerts
+
+### Prompt and approved rules
+
+> > low-stock alerts—requirement 10.
+>
+> implement
+
+Asked about archived items/shared dismissal and reorder/restore semantics. Owner
+selected **Use recommended policy** (active items, shared dismissal) and **Yes,
+reevaluate immediately** (reorder crossings and fresh low restore episodes).
+
+### Result and verification
+
+Documented scope, then added LowStockEpisode model/migration with backfill, partial
+unique/open index and dismissal CHECK/FKs. Integrated global-stock episode sync
+inside item/movement transactions; added stale-safe manager dismissal, `/alerts`,
+and root-navigation count with revalidation/error states.
+
+104 default tests, lint/build/TypeScript and anonymous alert HTTP checks passed.
+The isolated-schema alert suite passed twice, covering full dismissal/recovery/
+drop cycles, reorder/archive/restore, exact globals, stale/concurrent dismissals,
+fresh-client persistence and atomic rollback. Existing isolated stock concurrency
+suite passed; synthetic schemas were removed.
+
+Asked permission to apply the migration to the potentially production-connected
+database; owner chose **Apply migration now**, then said **continue**.
+Confirmed one pending migration, applied `20261201000200_low_stock_alerts`, regenerated
+client, verified all seven applied and a clean schema diff. Read-only checks found
+13 current low items/13 open visible episodes with zero mismatches and confirmed
+SQL protections. Four post-migration rollback DB suites passed. No existing items/
+movements changed or test data retained. No app deployment/commit; authenticated
+browser verification remains pending. Warned that production needs updated service
+hooks before more stock mutations. No failed verification run in this slice.

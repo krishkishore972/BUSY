@@ -72,7 +72,8 @@ remains unverified unless actually exercised. Preserve real inventory/accounts.
 
 Authenticated browser filter/apply/back/forward/pagination and cross-role display
 remain manual checks. This is not a dashboard/alert implementation: the filtered
-low-stock view uses chosen scope, while future alerts must use global totals.
+low-stock view uses chosen scope, while implemented persistent alerts use global
+totals (see `docs/low-stock-alerts.md`).
 Numeric comparisons are per item; unit labels are not converted or aggregated
 across different items.
 

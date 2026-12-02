@@ -51,6 +51,7 @@ model User {
   createdItems        Item[]               @relation("ItemCreator")
   itemEvents          ItemEvent[]          @relation("ItemEventActor")
   stockMovements      StockMovement[]
+  alertDismissals     LowStockEpisode[]
 
   @@map("user")
 }
@@ -166,10 +167,11 @@ model Item {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 
-  category  Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy User            @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  events    ItemEvent[]
-  movements StockMovement[]
+  category         Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy        User              @relation("ItemCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  events           ItemEvent[]
+  movements        StockMovement[]
+  lowStockEpisodes LowStockEpisode[]
 
   @@index([categoryId])
   @@index([createdById])
@@ -226,4 +228,22 @@ model StockMovement {
   @@index([sourceLocationId])
   @@index([destinationLocationId])
   @@map("stock_movement")
+}
+
+model LowStockEpisode {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  itemId        String    @db.Uuid
+  startedAt     DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt    DateTime? @db.Timestamptz(3)
+  dismissedAt   DateTime? @db.Timestamptz(3)
+  dismissedById String?   @db.Uuid
+
+  item        Item  @relation(fields: [itemId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dismissedBy User? @relation(fields: [dismissedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  // SQL-only partial unique index: one unresolved episode per item.
+  @@index([itemId, startedAt, id])
+  @@index([resolvedAt, dismissedAt, startedAt, id])
+  @@index([dismissedById])
+  @@map("low_stock_episode")
 }
