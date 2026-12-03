@@ -1,5 +1,20 @@
 # AI prompts
 
+## Complete submission
+
+Owner requested “Complete SUBMISSION.md” and supplied repository/live URLs and
+reviewer account credentials. Before publishing them in a public document, asked
+whether both accounts were dedicated demo accounts, what time was actually spent,
+and whether the unrelated pasted message could be removed. Owner confirmed
+dedicated accounts, “within 12 hours i did this”, and authorised removal.
+
+Replaced the template with links, dedicated demo login details, reviewer notes,
+stack rationale, honest implementation status for all ten goals, test evidence,
+remaining browser/live checks, the reported time, future priorities and weaknesses.
+Live login URL was reachable; did not claim a complete live regression or verified
+hosting plan/cold-start behavior. Credentials are not duplicated in this log.
+Documentation-only task; no deployment, commit or push.
+
 ## Staff Phase 6 follow-up
 
 After being asked to switch to staff, owner said “logged in”.

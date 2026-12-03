@@ -1,5 +1,16 @@
 # Plan
 
+## Submission document
+
+- Completed `SUBMISSION.md` with the owner's repository/live URLs, confirmed
+  dedicated reviewer accounts, stack, all ten implemented goals, verification
+  evidence, remaining gaps and next-work priorities.
+- Owner reported completing the assessment within 12 hours and authorised removal
+  of the unrelated pasted message from the submission template.
+- Live login page was reachable; no live write regression was performed.
+  Documentation completion does not establish release sign-off.
+- No application changes, deployment, commit or push in this task.
+
 ## Phase 6 — staff read-only follow-up
 
 - Owner switched to staff. Confirmed no manager links, seven direct manager-page
